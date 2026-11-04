@@ -411,7 +411,7 @@ async function remind(env, now) {
 async function postDiscord(env, db, id, status, hook, cfg, origin, podium) {
   const own = cfg?.[status];
   const x = (db?.tours || []).find(z => String(z.id) === id);
-  if (!x) return;
+  if (!x || x.cbt) return; // closed test stages are never announced
   const a = ANNOUNCE[status], season = (db.seasons || []).find(z => z.id === x.season)?.name || "";
   const site = String(env.SITE_URL || "https://lateraldriftseries.github.io/lds/").replace(/\/?$/, "/") + "#t-" + x.id;
   const twitch = String(db.settings?.socials?.Twitch || "").match(/twitch\.tv\/([A-Za-z0-9_]{3,25})\/?$/)?.[1];
@@ -624,7 +624,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const val = x => x == null || x === "" ? "—" : typeof x === "object" ? "…" : String(x).slice(0, 60);
 function stageLabel(db, id) {
   const x = (db?.tours || []).find(z => String(z.id) === String(id)), s = x && (db.seasons || []).find(z => z.id === x.season)?.name;
-  return x ? `${s ? s + " · " : ""}этап ${x.stage} (${x.track})` : `этап #${id}`;
+  return x ? `${s ? s + " · " : ""}${x.cbt ? "ЗБТ" : "этап"} ${x.stage} (${x.track})` : `этап #${id}`;
 }
 // a stage's status is logged from the live state (it is mirrored in db.tours)
 const TOUR_F = { start: "старт", qStart: "квалификация", tStart: "топ-32", track: "трасса", conf: "конфиг", max: "мест", maxTeams: "команд" };

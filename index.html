@@ -1933,6 +1933,7 @@ button.pr-row { cursor: pointer } button.pr-row:hover { border-color: color-mix(
 .pair.done .pr-row { opacity: .55 } .pair.done .pr-st { color: var(--accent) }
 /* rules: alignment of rows of pictures */
 .rimg-row[data-al="c"] { justify-content: center } .rimg-row[data-al="r"] { justify-content: flex-end } .md-sep { width: 1px; align-self: stretch; background: var(--line); margin-inline: .2rem }
+.cbt-v { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .4rem; max-height: 22rem; overflow: auto }
 .treg-p.off { opacity: .5 } .treg-p.off input { cursor: not-allowed }
 /* sponsors editor */
 .sp-eds { display: grid; grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); gap: 1rem }
@@ -2228,7 +2229,9 @@ const I18N = {
     soon: "Скоро", reg: "Регистрация", qualifying: "Квалификация", top32: "Топ 32", top16: "Топ 16", top8: "Топ 8", top4: "Топ 4", final: "Финал", done: "Завершён", stage: "Этап", details: "Подробнее",
     archive: "Архив", season: "Сезон", currentStage: "Текущий этап", stStand: "Зачёт этапа", stStandNote: "Очки этапа, как в рейтинге: пилоты и заявленные команды.", stPersonal: "Личный зачёт", stTeam: "Командный зачёт",
     stageTeams: "Командный зачёт этапа", stageTeamsNote: "Сумма двух лучших квалификационных оценок пилотов команды.",
-    pickStage: "Выберите этап, чтобы открыть подробную настройку.", configure: "Настроить", allStages: "Все этапы", aMain: "Основное", startAt: "Старт (дата и время)", qStartAt: "Начало квалификации", trackMap: "Схема трассы", briefPlay: "Смотреть брифинг", briefWide: "Развернуть", briefNarrow: "Свернуть", briefFull: "На весь экран", noImage: "Нет изображения", noVideo: "Нет видео", imgLinkPh: "Ссылка на картинку (https://… или Google Диск)", videoLinkPh: "Ссылка: YouTube, Google Диск, VK, Rutube, Twitch", videoOk: "Видео встроится на страницу этапа", videoLinkOnly: "Эта ссылка откроется кнопкой в новой вкладке", prOnAir: "На трассе", thirdShort: "За 3 место", entryNotReg: "не записан на этап", entryNotRegHint: "Пилот должен сам записаться на этап, тогда его можно заявить от команды", entryNotRegMsg: "Сначала эти пилоты должны сами записаться на этап", prNext: "Следующая", prGoNext: "Следующая пара", prDone: "Решено", mdAlL: "Слева", mdAlC: "По центру", mdAlR: "Справа", mdAlJ: "По ширине", imgReplace: "Заменить", briefVideo: "Видео брифинга", briefOpen: "Смотреть брифинг", tStartAt: "Начало топ-32", qualL: "Квалификация", top32L: "Топ-32", timesHint: "Очистите поле, чтобы убрать время. Квалификация и топ-32 показываются на странице этапа и в объявлениях Discord.",
+    pickStage: "Выберите этап, чтобы открыть подробную настройку.", configure: "Настроить", allStages: "Все этапы", aMain: "Основное", startAt: "Старт (дата и время)", qStartAt: "Начало квалификации", trackMap: "Схема трассы", briefPlay: "Смотреть брифинг", briefWide: "Развернуть", briefNarrow: "Свернуть", briefFull: "На весь экран", noImage: "Нет изображения", noVideo: "Нет видео", imgLinkPh: "Ссылка на картинку (https://… или Google Диск)", videoLinkPh: "Ссылка: YouTube, Google Диск, VK, Rutube, Twitch", videoOk: "Видео встроится на страницу этапа", videoLinkOnly: "Эта ссылка откроется кнопкой в новой вкладке", prOnAir: "На трассе", thirdShort: "За 3 место", cbtShort: "ЗБТ", cbtTitle: "Закрытые тесты (ЗБТ)", addCbt: "+ ЗБТ", cbtHint: "Тестовый этап видят только приглашённые пилоты и организаторы. Его очки не идут в общий рейтинг.",
+    cbtViewers: "Кто видит ЗБТ", cbtViewersHint: "Отмеченные пилоты видят этап и могут на него записаться. Организаторы и судьи видят его всегда.",
+    aJCrit: "Критерии", jCritTitle: "Максимум баллов судей", jCritHint: "Сколько баллов можно поставить за каждый критерий на этом этапе. Оценка заезда — сумма трёх.", jCritSum: "Максимум за заезд", jCritReset: "Вернуть 35 / 35 / 30", entryNotReg: "не записан на этап", entryNotRegHint: "Пилот должен сам записаться на этап, тогда его можно заявить от команды", entryNotRegMsg: "Сначала эти пилоты должны сами записаться на этап", prNext: "Следующая", prGoNext: "Следующая пара", prDone: "Решено", mdAlL: "Слева", mdAlC: "По центру", mdAlR: "Справа", mdAlJ: "По ширине", imgReplace: "Заменить", briefVideo: "Видео брифинга", briefOpen: "Смотреть брифинг", tStartAt: "Начало топ-32", qualL: "Квалификация", top32L: "Топ-32", timesHint: "Очистите поле, чтобы убрать время. Квалификация и топ-32 показываются на странице этапа и в объявлениях Discord.",
     pilotsHint: "Снимите галочку, чтобы убрать пилота из этапа: он пропадёт из сетки квалификации.", inStage: "Участвует",
     teamsHint: "Снимите галочку, если команда не подала командную регистрацию на этап — она не попадёт в командный зачёт этапа.", teamScore: "Командный зачёт", onStage: "Пилотов на этапе",
     adminPanel: "Админка", aSeasons: "Сезоны и этапы", aSanctions: "Пилоты и санкции", aSponsors: "Спонсоры", aProtests: "Протесты", aSettings: "Настройки", broadcastBtn: "Пульт трансляции ↗",
@@ -2385,7 +2388,9 @@ const I18N = {
     soon: "Soon", reg: "Registration", qualifying: "Qualifying", top32: "Top 32", top16: "Top 16", top8: "Top 8", top4: "Top 4", final: "Final", done: "Finished", stage: "Round", details: "Details",
     archive: "Archive", season: "Season", currentStage: "Current round", stStand: "Round standings", stStandNote: "Round points as in the rating: drivers and entered teams.", stPersonal: "Drivers", stTeam: "Teams",
     stageTeams: "Round team standings", stageTeamsNote: "Sum of the team's two best qualifying scores.",
-    pickStage: "Pick a round to open its settings.", configure: "Configure", allStages: "All rounds", aMain: "General", startAt: "Start (date and time)", qStartAt: "Qualifying starts", trackMap: "Track map", briefPlay: "Watch the briefing", briefWide: "Widen", briefNarrow: "Narrow", briefFull: "Full screen", noImage: "No picture", noVideo: "No video", imgLinkPh: "Picture link (https://… or Google Drive)", videoLinkPh: "Link: YouTube, Google Drive, VK, Rutube, Twitch", videoOk: "The video plays on the round page", videoLinkOnly: "This link opens with a button in a new tab", prOnAir: "On track", thirdShort: "3rd place", entryNotReg: "not registered for the round", entryNotRegHint: "The driver has to register for the round first, then the team can enter them", entryNotRegMsg: "These drivers have to register for the round first", prNext: "Next", prGoNext: "Next pair", prDone: "Done", mdAlL: "Left", mdAlC: "Centre", mdAlR: "Right", mdAlJ: "Justify", imgReplace: "Replace", briefVideo: "Briefing video", briefOpen: "Watch the briefing", tStartAt: "Top 32 starts", qualL: "Qualifying", top32L: "Top 32", timesHint: "Clear a field to remove the time. Qualifying and top-32 times show on the round page and in the Discord posts.",
+    pickStage: "Pick a round to open its settings.", configure: "Configure", allStages: "All rounds", aMain: "General", startAt: "Start (date and time)", qStartAt: "Qualifying starts", trackMap: "Track map", briefPlay: "Watch the briefing", briefWide: "Widen", briefNarrow: "Narrow", briefFull: "Full screen", noImage: "No picture", noVideo: "No video", imgLinkPh: "Picture link (https://… or Google Drive)", videoLinkPh: "Link: YouTube, Google Drive, VK, Rutube, Twitch", videoOk: "The video plays on the round page", videoLinkOnly: "This link opens with a button in a new tab", prOnAir: "On track", thirdShort: "3rd place", cbtShort: "CBT", cbtTitle: "Closed tests (CBT)", addCbt: "+ CBT", cbtHint: "A test round is seen only by invited drivers and the organisers. Its points don't go to the overall rating.",
+    cbtViewers: "Who sees the CBT", cbtViewersHint: "Ticked drivers see the round and can register. Organisers and judges always see it.",
+    aJCrit: "Criteria", jCritTitle: "Judges’ maximum points", jCritHint: "How many points each criterion can get at this round. A run's score is the sum of the three.", jCritSum: "Maximum per run", jCritReset: "Back to 35 / 35 / 30", entryNotReg: "not registered for the round", entryNotRegHint: "The driver has to register for the round first, then the team can enter them", entryNotRegMsg: "These drivers have to register for the round first", prNext: "Next", prGoNext: "Next pair", prDone: "Done", mdAlL: "Left", mdAlC: "Centre", mdAlR: "Right", mdAlJ: "Justify", imgReplace: "Replace", briefVideo: "Briefing video", briefOpen: "Watch the briefing", tStartAt: "Top 32 starts", qualL: "Qualifying", top32L: "Top 32", timesHint: "Clear a field to remove the time. Qualifying and top-32 times show on the round page and in the Discord posts.",
     pilotsHint: "Untick a driver to remove them from the round: they disappear from the qualifying grid.", inStage: "Entered",
     teamsHint: "Untick a team that did not file a team entry for the round, so it stays out of the round's team standings.", teamScore: "Team standings", onStage: "Drivers in round",
     adminPanel: "Admin", aSeasons: "Seasons & rounds", aSanctions: "Drivers & sanctions", aSponsors: "Sponsors", aProtests: "Protests", aSettings: "Settings", broadcastBtn: "Broadcast control ↗",
@@ -2601,6 +2606,7 @@ const DEF_PROTESTS = [
 ];
 // judges' criteria and their maximum per run: angle 35 + line 35 + style 30 = 100
 const JUDGE_PARTS = [["critAngle", 35], ["critLine", 35], ["critStyle", 30]];
+const jParts = x => JUDGE_PARTS.map(([k, max], j) => [k, x?.jmax?.[j] ?? max]); // a stage can set its own maximums
 const DEF_SETTINGS = { regOpen: true, maxTeam: 4, maxStage: 32, maxTeamsStage: 32, teamStageMax: 4, hpMin: 400, hpMax: 900, kgMin: 1185, kgMax: 1550, socials: Object.fromEntries(SOCIALS.map(([n, href]) => [n, href])) };
 const TEAMS = S.db?.teams || clone(DEF_TEAMS), PILOTS = HOSTED ? [] : S.db?.pilots || clone(DEF_PILOTS), TOURS = S.db?.tours?.[0]?.season ? S.db.tours : clone(DEF_TOURS); // older saves have no seasons, so they fall back to defaults
 const SEASONS = S.db?.seasons || clone(DEF_SEASONS), SPONSORS = S.db?.sponsors || clone(DEF_SPONSORS), PROTESTS = S.db?.protests || clone(DEF_PROTESTS);
@@ -2617,7 +2623,11 @@ const generalSponsor = () => SPONSORS.filter(s => s.role === "general").map(s =>
 const spCard = s => { const href = safeUrl(s.url), tag = href !== "#" ? "a" : "div";
   return `<${tag} class="sp-card${s.role === "general" ? " sp-gen" : ""}"${tag === "a" ? ` href="${esc(href)}" target="_blank" rel="noopener"` : ""}><span class="sp-logo">${spImg(s)}</span>
     <span class="label acc">${esc(s.label ? tr(s.label) : t(s.role))}</span><b>${esc(s.name)}</b></${tag}>`; };
-const seasonTours = s => TOURS.filter(x => x.season === s).sort((a, b) => a.stage - b.stage);
+const seasonTours = s => TOURS.filter(x => x.season === s && !x.cbt).sort((a, b) => a.stage - b.stage); // closed tests are not season stages
+// closed test stages (ЗБТ): seen by the staff and the pilots invited to them; they never count towards the season rating
+const canSeeCbt = x => !x.cbt || can("seasons") || (x.viewers || []).includes(S.user?.name);
+const cbtTours = s => TOURS.filter(x => x.season === s && x.cbt && canSeeCbt(x)).sort((a, b) => a.stage - b.stage);
+const stName = x => `${t(x.cbt ? "cbtShort" : "stage")} ${x.stage}`;
 const currentTour = () => seasonTours(curSeason()).find(x => x.status !== "done");
 // sanctions: ban removes a pilot from every stage, dq only from its own stage
 const sanctionsOf = name => SANCTIONS[name] || [];
@@ -2683,7 +2693,7 @@ const roleLabel = r => t({ owner: "roleOwner", admin: "roleAdmin", judge: "roleJ
 // which permission an admin-panel edit needs, by the first part of its data-a / its data-act
 const KIND_PERM = { rule: "rules", jpart: "judge", jscore: "judge", jd: "judge", protest: "judge", bc: "bc", role: "roles" };
 const ACT_PERM = { ready: "seasons", teamEdit: "edit", teamRemove: "edit", teamAdd: "edit", reqApprove: "edit", reqReject: "edit", brConfirm: "judge", brPair: "judge", brWin: "judge", brReseed: "judge", grpFromBr: "edit", swapPilots: "edit", dcSend: "edit", stImgDel: "edit", stBriefDel: "edit", vote: "judge", onTrack: "judge", resetVotes: "judge", clearScores: "judge", nextPilot: "judge", bcSwap: "bc", rLang: "rules", docAdd: "rules", docDel: "rules",
-  docMove: "rules", ruleAdd: "rules", ruleDel: "rules", ruleMove: "rules", rulesReset: "rules", rSel: "rules", mdIns: "rules", newSeason: "edit", delSeason: "edit", addStage: "edit", delStage: "edit",
+  docMove: "rules", ruleAdd: "rules", ruleDel: "rules", ruleMove: "rules", rulesReset: "rules", rSel: "rules", mdIns: "rules", newSeason: "edit", delSeason: "edit", addStage: "edit", addCbt: "edit", jmaxReset: "edit", delStage: "edit",
   giveSanction: "edit", delSanction: "edit", newSponsor: "edit", delSponsor: "edit", spMove: "edit", faqAdd: "edit", htLang: "edit", faqMove: "edit", faqDel: "edit", spLogoDel: "edit", dcHookDel: "edit", dcBind: "edit", dcImgDel: "edit", dcOpen: "edit", logReload: "edit", logMore: "edit", newAch: "edit", delAch: "edit", achMove: "edit", achTake: "edit", delTeam: "edit", addTest: "edit", delTest: "edit", trackDiff: "edit", trkAdd: "edit", trkConfAdd: "edit", trkConfDel: "edit", trkPartAdd: "edit", trkPartDel: "edit", trkK: "edit", trkDel: "edit", setStatus: "edit", resetDemo: "edit" };
 const canEdit = kind => can(KIND_PERM[kind] || "edit");
 // qualifying groups of a stage
@@ -2990,7 +3000,7 @@ function calUrl(x) {
   const at = x && startOf(x);
   if (!at) return "#";
   const d = new Date(at), f = v => v.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const q = new URLSearchParams({ action: "TEMPLATE", text: `LDS · ${t("stage")} ${x.stage} · ${x.track}`, dates: `${f(d)}/${f(new Date(+d + 4 * 3600e3))}`, details: "Lateral Drift Series · CarX Drift Racing Online 2" });
+  const q = new URLSearchParams({ action: "TEMPLATE", text: `LDS · ${stName(x)} · ${x.track}`, dates: `${f(d)}/${f(new Date(+d + 4 * 3600e3))}`, details: "Lateral Drift Series · CarX Drift Racing Online 2" });
   return "https://calendar.google.com/calendar/render?" + q;
 }
 
@@ -3019,7 +3029,7 @@ addEventListener("scroll", () => document.querySelector("header")?.classList.tog
 
 const tcard = (x, i, cur) => `<a class="tcard panel ${cur ? "current" : ""} ${x.season !== curSeason() ? "archived" : x.status === "done" ? "past" : ""}" href="#t-${x.id}" style="--i:${i}">
     <div class="row" style="justify-content:space-between">${x.season !== curSeason() ? `<span class="pill plain s-done">${t("archive")}</span>` : tourPill(x)}${cur ? `<span class="curtag">${t("currentStage")}</span>` : ""}</div>
-    <span class="label">${t("stage")} ${x.stage} / ${seasonTours(x.season).length}</span>
+    <span class="label">${stName(x)}${x.cbt ? "" : ` / ${seasonTours(x.season).length}`}</span>
     <h3>${esc(x.track)}</h3>${x.conf ? `<span class="note">${esc(confShow(x))}</span>` : ""}
     <span class="mono muted">${esc(when(x))}</span>
     <span class="go"><span>${cur && x.status === "reg" ? t("reg") : t("details")}</span><i>→</i></span>
@@ -3085,7 +3095,7 @@ function stagePlace(x, name) {
 // points by the rules: place + qualifying bonus (top 4), times the stage config's factor (×1.0 / ×1.2 / ×1.5);
 // counted only once the stage is finished, and a pilot outside the top 32 gets nothing
 const bandOf = p => p == null ? 0 : p <= 4 ? p : p <= 8 ? 5 : p <= 16 ? 9 : 17;
-const PILOT_PTS = { 1: 100, 2: 80, 3: 60, 4: 50, 5: 40, 9: 25, 17: 10 }, TEAM_TBL = { 1: 70, 2: 60, 3: 45, 4: 30, 5: 15, 9: 5, 17: 2 };
+const PILOT_PTS = { 1: 110, 2: 85, 3: 65, 4: 50, 5: 35, 9: 20, 17: 10 }, TEAM_TBL = { 1: 70, 2: 60, 3: 45, 4: 30, 5: 15, 9: 5, 17: 2 };
 const factorOf = x => confOf(x.track).find(z => z.n === x.conf)?.k ?? kOfDiff(diffOf(x.track)); // the stage's config; no config: the built-in track rating
 const qualBonus = (x, name) => [20, 15, 10, 5][qualOrder(x).indexOf(name)] ?? 0;
 const stagePts = (x, name) => { if (x.status !== "done") return 0; const pl = stagePlace(x, name); if (pl == null) return 0;
@@ -3098,7 +3108,7 @@ const liveRound = x => BR_ROUNDS.indexOf(x.status);
 // top three pilots and the best team of a finished stage, as [name, points]
 const podiumOf = x => ({ p: bcRows(x).map(p => [p.name, stagePts(x, p.name)]).filter(z => z[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3),
   t: stageEntries(x).filter(r => r.ok).map(r => [r.tm.name, teamStagePts(x, r.tm)]).filter(z => z[1] > 0).sort((a, b) => b[1] - a[1])[0] || null });
-const podiumBox = x => { const pd = S.podiums?.[x.id] || podiumOf(x); if (!pd.p.length && !pd.t) return "";
+const podiumBox = x => { const fresh = podiumOf(x), pd = fresh.p.length ? fresh : S.podiums?.[x.id] || fresh; if (!pd.p.length && !pd.t) return "";
   const tm = pd.t && allTeams().find(z => z.name === pd.t[0]);
   return `<section class="podium">${pd.p.map(([n, pts], i) => `<a class="pd pd-${i + 1}" href="${pHref(n)}"><span class="pd-place">${i + 1}</span>${pAva(roster().find(p => p.name === n) || { name: n }, "pd-ava")}
     <span class="pd-txt"><span class="label">${t("placeN").replace("{n}", i + 1)}</span><b>${esc(n)}</b></span><span class="pd-pts mono">${pts}<small>${t("pointsShort")}</small></span></a>`).join("")}
@@ -3153,6 +3163,8 @@ function tournaments() {
   const cur = currentTour();
   const past = [...new Set(TOURS.map(x => x.season))].filter(s => s < curSeason()).sort((a, b) => b - a);
   return `<section class="r-hero"><div class="stack" style="gap:.8rem"><h1 class="r-title">${t("tournaments")}</h1><p class="note">${t("toursNote")}</p></div></section>
+  ${cbtTours(curSeason()).length ? `<section class="stack" style="gap:1rem"><div class="tierline"><b style="font-style:normal;font-size:.95rem">${t("cbtTitle")}</b></div>
+    <div class="grid4 stagger">${cbtTours(curSeason()).map((x, i) => tcard(x, i, false)).join("")}</div></section>` : ""}
   <div class="grid4 stagger">${seasonTours(curSeason()).map((x, i) => tcard(x, i, x === cur)).join("")}</div>
   ${past.map(s => `<section class="stack" style="gap:1rem">
     <div class="tierline" style="color:var(--done)"><b style="font-style:normal;font-size:.95rem">${t("archive")} · ${esc(seasonName(s))}</b></div>
@@ -3161,7 +3173,7 @@ function tournaments() {
 
 function tournament(id) {
   const x = TOURS.find(z => z.id === id);
-  if (!x) return tournaments();
+  if (!x || !canSeeCbt(x)) return tournaments();
   const isReg = S.regs.includes(id), runs = x.status !== "reg" && x.status !== "soon";
   const rows = stageRows(x).map(([p, i]) => {
     const a = scoreOf(x, p, i, 0), b = scoreOf(x, p, i, 1);
@@ -3182,7 +3194,7 @@ function tournament(id) {
   }
   return `<a class="back" href="#tournaments">${t("back")}</a>
   ${stageMedia(x)}
-  <div class="head"><div class="stack"><span class="label">${x.season !== curSeason() ? `${t("archive")} · ${esc(seasonName(x.season))} · ` : ""}${t("stage")} ${x.stage} / ${seasonTours(x.season).length} · <span class="mono">${esc(when(x))}</span></span><h1 class="r-title">${esc(x.track)}</h1><div class="row" style="gap:.8rem">${tourPill(x)}${x.conf ? `<span class="pill plain">${esc(confShow(x))}</span>` : ""}<a class="btn text sm" href="#tracks">${t("trackInfo")} ↗</a></div>
+  <div class="head"><div class="stack"><span class="label">${x.season !== curSeason() ? `${t("archive")} · ${esc(seasonName(x.season))} · ` : ""}${stName(x)}${x.cbt ? "" : ` / ${seasonTours(x.season).length}`} · <span class="mono">${esc(when(x))}</span></span><h1 class="r-title">${esc(x.track)}</h1><div class="row" style="gap:.8rem">${tourPill(x)}${x.conf ? `<span class="pill plain">${esc(confShow(x))}</span>` : ""}<a class="btn text sm" href="#tracks">${t("trackInfo")} ↗</a></div>
     ${[["qStart", "qualL"], ["tStart", "top32L"]].some(([k]) => x[k]) ? `<div class="row stage-times">${[["qStart", "qualL"], ["tStart", "top32L"]].filter(([k]) => x[k]).map(([k, l]) => `<span class="chip4"><span class="label">${t(l)}</span> <span class="mono">${esc(x[k].replace(/\s+/, " · "))} ${t("msk")}</span></span>`).join("")}</div>` : ""}</div>
   <div class="row">${action}${startOf(x) && new Date(startOf(x)) > Date.now() ? `<a class="btn line sm" href="${esc(calUrl(x))}" target="_blank" rel="noopener">${t("addCal")}</a>` : ""}</div></div>
   ${STATUSES.indexOf(x.status) >= STATUSES.indexOf("qualifying") && x.status !== "done" ? twitchBox() : ""}
@@ -3947,7 +3959,7 @@ function teamRegBox(tm) {
         <label class="fieldlabel">${t("reqIn")}<input class="field" name="in" maxlength="32"></label></div>
       <div class="row"><button class="btn line sm">${t("reqSend")}</button><span class="note err" role="status" id="rosterreq-msg"></span></div></form>`;
   else body = `<p class="note">${t(x.status === "reg" ? "teamRegClosed" : x.status === "soon" ? "teamSendSoon" : "teamRegNotIn")}</p>${entryForm("teamregform", x, tm, null, true)}`;
-  return `<div class="treg"><div class="treg-head"><span class="label acc">${t("teamSend")} · ${t("stage")} ${x.stage} · ${esc(x.track)}</span><span class="note">${taken} / ${stageTeamsMax(x)}</span></div>
+  return `<div class="treg"><div class="treg-head"><span class="label acc">${t("teamSend")} · ${stName(x)} · ${esc(x.track)}</span><span class="note">${taken} / ${stageTeamsMax(x)}</span></div>
     ${body}
     ${rq.length ? `<div class="stack" style="gap:.4rem"><span class="label">${t("reqList")}</span><ul class="my-prot">${rq.map(r => `<li ${noticeUntil(tm, r, true)}><span class="label">${t(r.type === "name" ? "reqName" : "reqRoster")}</span><span>${reqText(r)}</span>${reqPill(tm, r)}<span class="cd note"></span></li>`).join("")}</ul></div>` : ""}
     <form class="row treg-name" id="namereq"><input class="field" name="name" maxlength="32" placeholder="${t("newTeamName")}" aria-label="${t("newTeamName")}"><button class="btn line sm">${t("nameReq")}</button><span class="note err" role="status" id="namereq-msg"></span></form>
@@ -4027,7 +4039,7 @@ function stageRegBox() {
     else if (!carOk()) act = `<span class="note">${t("needCarHere")}</span>`;
     else act = `<button class="btn sm" data-act="reg" data-id="${x.id}">${t("register")}</button>`;
     return `<div class="regrow ${mine ? "mine" : ""} ${isCur ? "cur" : "later"}">
-      <div><span class="label">${isCur ? t("currentStage") : t("upcoming")}</span><h4>${t("stage")} ${x.stage} · ${esc(x.track)}</h4>
+      <div><span class="label">${isCur ? t("currentStage") : t("upcoming")}</span><h4>${stName(x)} · ${esc(x.track)}</h4>
         <span class="note mono">${esc(when(x))} · ${t("signed")}: ${regCount(x) + (mine ? 1 : 0)} / ${stageMax(x)}</span></div>
       <div class="row">${act}</div></div>`;
   };
@@ -4038,7 +4050,7 @@ function stageRegBox() {
 // ---- driver profiles: one hero for both the own profile and the public page of any participant ----
 const psec = (title, body, extra = "") => `<section class="psec panel"><div class="psec-head"><h3>${title}</h3>${extra}</div>${body}</section>`;
 // qualifying results of finished stages, newest first: place among the stage's drivers and best run
-const qualOf = name => TOURS.filter(x => x.status === "done").sort((a, b) => b.season - a.season || b.stage - a.stage)
+const qualOf = name => TOURS.filter(x => x.status === "done" && !x.cbt).sort((a, b) => b.season - a.season || b.stage - a.stage)
   .map(x => { const rows = bcRows(x), i = rows.findIndex(r => r.name === name); return i < 0 || rows[i].best < 0 ? null : { x, place: i + 1, of: rows.length, best: rows[i].best, a: rows[i].a, b: rows[i].b }; })
   .filter(Boolean);
 // garage: the full setup comes from the pilot's profile; demo pilots only have a car
@@ -4158,26 +4170,30 @@ function adminSeasons() {
         <td class="acc" style="text-align:right">${t("configure")} →</td></tr>`).join("")}</tbody></table></div>`;
   const x = TOURS.find(z => z.id === aTour && z.season === s.id);
   if (x) return adminTour(x);
-  const stages = seasonTours(s.id);
+  const stages = seasonTours(s.id), cbts = cbtTours(s.id);
   return `${backBtn('data-season="0"', t("seasons"))}
     <div class="head"><h2>${esc(s.name)}</h2>${seasonPill(s.status)}</div>
     ${ed ? `<div class="box panel"><label class="fieldlabel" style="max-width:24rem">${t("seasonNameCol")}<input class="field" data-a="season:${s.id}:name" value="${esc(s.name)}" maxlength="40"></label></div>` : ""}
     <div class="head"><h3>${t("aStagesOf")}</h3>${ed && stages.length < 12 ? `<button class="btn line sm" data-act="addStage" data-id="${s.id}">${t("addStage")}</button>` : ""}</div>
-    <div class="tablebox panel"><table class="stage-tbl"><thead><tr><th>${t("stage")}</th><th>${t("track")}</th><th>${t("status")}</th><th>${t("drivers")} / ${t("maxPilotsCol")}</th><th></th></tr></thead><tbody>${
-      stages.map(z => `<tr class="clickrow" data-qt="${z.id}" tabindex="0"><td class="n">${z.stage}</td>
+    ${stTbl(stages)}
+    <div class="head"><h3>${t("cbtTitle")}</h3>${ed && cbts.length < 12 ? `<button class="btn line sm" data-act="addCbt" data-id="${s.id}">${t("addCbt")}</button>` : ""}</div>
+    ${cbts.length ? stTbl(cbts) : `<p class="note">${t("cbtHint")}</p>`}
+    <div>${!ed ? "" : s.status === "live" ? `<p class="note">${t("liveLocked")}</p>` : `<button class="btn text danger" data-act="delSeason" data-id="${s.id}">${pending === `s${s.id}` ? t("delSure") : t("delSeason")}</button>`}</div>`;
+}
+const stTbl = list => { const ed = can("edit");
+  return `<div class="tablebox panel"><table class="stage-tbl"><thead><tr><th>${t("stage")}</th><th>${t("track")}</th><th>${t("status")}</th><th>${t("drivers")} / ${t("maxPilotsCol")}</th><th></th></tr></thead><tbody>${
+      list.map(z => `<tr class="clickrow" data-qt="${z.id}" tabindex="0"><td class="n">${z.stage}</td>
         <td><b class="st-track">${esc(z.track)}</b><span class="note mono">${esc(when(z))}</span></td>
         <td>${ed ? `<select class="st-sel" data-s="${z.status}" data-a="tour:${z.id}:status" aria-label="${t("status")}">${STATUSES.map(v => `<option value="${v}" ${v === z.status ? "selected" : ""}>${t(v)}</option>`).join("")}</select>` : tourPill(z)}</td>
         <td class="st-cap"><span class="mono">${stageRows(z).length}</span><span class="muted">/</span>${ed ? `<input class="ai" type="number" min="2" max="256" data-a="tour:${z.id}:max" value="${stageMax(z)}" aria-label="${t("maxPilotsCol")}">` : `<span class="mono muted">${stageMax(z)}</span>`}</td>
-        <td class="st-go" aria-label="${t("configure")}"><span>→</span></td></tr>`).join("")}</tbody></table></div>
-    <div>${!ed ? "" : s.status === "live" ? `<p class="note">${t("liveLocked")}</p>` : `<button class="btn text danger" data-act="delSeason" data-id="${s.id}">${pending === `s${s.id}` ? t("delSure") : t("delSeason")}</button>`}</div>`;
-}
+        <td class="st-go" aria-label="${t("configure")}"><span>→</span></td></tr>`).join("")}</tbody></table></div>`; };
 
 function adminTour(x) {
   if (aSub === "teams") aSub = "main"; // the old "Команды" tab now lives in "Основное"
   const sub = (k, l) => `<button data-sub="${k}" aria-pressed="${aSub === k}">${t(l)}</button>`;
   const head = `${backBtn('data-qt="0"', esc(seasonName(x.season)))}
-    <div class="head"><h2>${t("stage")} ${x.stage} · ${esc(x.track)}</h2>${tourPill(x)}</div>
-    <div class="tabs">${sub("main", "aMain")}${sub("judge", "aJudge")}${sub("qual", "aQual")}${sub("bracket", "bracketTitle")}${sub("pilots", "aPilots")}</div>`;
+    <div class="head"><h2>${stName(x)} · ${esc(x.track)}</h2>${tourPill(x)}</div>
+    <div class="tabs">${sub("main", "aMain")}${sub("judge", "aJudge")}${sub("qual", "aQual")}${sub("bracket", "bracketTitle")}${sub("pilots", "aPilots")}${sub("jcrit", "aJCrit")}</div>`;
   let body = "";
   if (aSub === "bracket") body = `<div class="${can("judge") ? "rw" : ""}"><div class="head"><p class="note" style="margin:0">${t("brEditHint")}</p>
       <div class="row" style="gap:.5rem"><button class="btn line sm" data-act="grpFromBr" data-id="${x.id}" title="${t("grpFromBrHint")}">${pending === `gb${x.id}` ? t("grpFromBrSure") : t("grpFromBr")}</button><button class="btn text danger sm" data-act="brReseed" data-id="${x.id}">${pending === `br${x.id}` ? t("delSure") : t("brReseed")}</button></div></div>
@@ -4215,6 +4231,11 @@ function adminTour(x) {
     <p class="note">${t("qualHint")}</p><div class="tablebox panel"><table><thead><tr><th>${t("no")}</th><th>${t("pilot")}</th><th>${t("try1")}</th><th>${t("try2")}</th></tr></thead><tbody>${
       stageRows(x).map(([p, i]) => `<tr><td class="n">${p.num ?? "—"}</td><td>${esc(p.name)}</td><td>${inp(p, i, 0)}</td><td>${inp(p, i, 1)}</td></tr>`).join("")}</tbody></table></div>`;
   }
+  if (aSub === "jcrit") { const jp = jParts(x);
+    body = `<div class="box panel"><div class="stack" style="gap:.3rem"><h3>${t("jCritTitle")}</h3><p class="note" style="margin:0">${t("jCritHint")}</p></div>
+      <div class="grp-limits">${jp.map(([k, m], j) => `<label class="fieldlabel">${t(k)}<input class="field" type="number" min="1" max="100" step="1" data-a="jmax:${x.id}:${j}" value="${m}"></label>`).join("")}</div>
+      <div class="row" style="justify-content:space-between"><span class="note">${t("jCritSum")}: <b class="mono acc">${jp.reduce((a, [, m]) => a + m, 0)}</b></span>
+        ${x.jmax ? `<button class="btn text sm" data-act="jmaxReset" data-id="${x.id}">${t("jCritReset")}</button>` : ""}</div></div>`; }
   if (aSub === "pilots") { const inRows = new Set(stageRows(x).map(([p]) => p.name)), gm = gmaxOf(x);
     body = `<div class="box panel"><div class="stack" style="gap:.3rem"><h3>${t("groupLimits")}</h3><p class="note" style="margin:0">${t("groupsHint")}</p><div><button class="btn line sm" data-act="grpFromBr" data-id="${x.id}" title="${t("grpFromBrHint")}">${pending === `gb${x.id}` ? t("grpFromBrSure") : t("grpFromBr")}</button></div></div>
       <div class="grp-limits">${GROUPS.map(g => `<label class="fieldlabel"><span><span class="grp">${g}</span> ${groupCount(x, g)} / ${gm[g]}</span><input class="field" type="number" min="1" max="64" data-a="gmax:${x.id}:${g}" value="${gm[g]}" aria-label="${t("group")} ${g}"></label>`).join("")}</div></div>
@@ -4222,6 +4243,9 @@ function adminTour(x) {
     roster().map((p, i) => `<tr><td><input type="checkbox" data-a="out:${x.id}:${i}" ${inRows.has(p.name) ? "checked" : ""} aria-label="${t("inStage")}: ${esc(p.name)}"></td>
       <td class="n">${p.num ?? "—"}</td><td>${esc(p.name)}${p.test ? ` <span class="label">${t("testTag")}</span>` : ""}${isBanned(p.name) ? ` <span class="pill plain err" style="font-size:.65rem">${t("ban")}</span>` : ""}</td><td class="muted">${teamById(p.team) ? esc(teamById(p.team).name) : "—"}</td>
       <td><select class="ai" data-a="grp:${x.id}:${i}" ${inRows.has(p.name) ? "" : "disabled"} aria-label="${t("group")} ${esc(p.name)}"><option value="">—</option>${GROUPS.map(g => `<option ${groupOf(x, p.name) === g ? "selected" : ""}>${g}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>`; }
+  if (aSub === "main" && x.cbt) { const vs = new Set(x.viewers || []);
+    body = `<div class="box panel"><div class="stack" style="gap:.3rem"><h3>${t("cbtViewers")} · ${vs.size}</h3><p class="note" style="margin:0">${t("cbtViewersHint")}</p></div>
+      <div class="cbt-v">${roster().map((p, i) => `<label class="treg-p"><input type="checkbox" data-a="cbtv:${x.id}:${i}" ${vs.has(p.name) ? "checked" : ""}>${pAva(p, "t-ava")}<span class="treg-n">${esc(p.name)}</span></label>`).join("")}</div></div>` + body; }
   if (aSub === "main") { const list = stageEntries(x), free = allTeams().filter(tm => !list.some(r => r.tm.id === tm.id)), editing = list.find(r => r.tm.id === aEditTeam);
     const reqs = allTeams().flatMap(tm => reqsOf(tm).filter(r => r.type === "roster" && r.tour === x.id).map(r => ({ tm, r })));
     const when = at => new Date(at).toLocaleString(S.lang === "en" ? "en-GB" : "ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -4539,6 +4563,18 @@ function adminEdit([kind, id, f, k], v) {
     if (v) x.groups[name] = v; else delete x.groups[name];
     return dbSave();
   }
+  if (kind === "jmax") {
+    const x = TOURS.find(z => z.id === +id), j = +f, n = Math.round(Number(v));
+    if (!x || !JUDGE_PARTS[j] || !(n >= 1 && n <= 100)) return render();
+    x.jmax = jParts(x).map(([, m]) => m); x.jmax[j] = n;
+    return dbSave();
+  }
+  if (kind === "cbtv") { // who may see a closed test stage
+    const x = TOURS.find(z => z.id === +id), name = roster()[+f]?.name;
+    if (!x?.cbt || !name) return;
+    x.viewers = (x.viewers || []).filter(n => n !== name).concat(v ? [name] : []);
+    return dbSave();
+  }
   if (kind === "gmax") {
     const x = TOURS.find(z => z.id === +id), n = Math.round(Number(v));
     if (!x || !GROUPS.includes(f) || !(n >= 1 && n <= 64)) return render();
@@ -4548,7 +4584,7 @@ function adminEdit([kind, id, f, k], v) {
 
   if (kind === "jpart") {
     // three judges per run (angle, line, style); the run's score is their sum once all three are in
-    const [run, j] = f.split("-").map(Number), p = roster()[+k], n = Number(v), max = JUDGE_PARTS[j]?.[1];
+    const [run, j] = f.split("-").map(Number), p = roster()[+k], n = Number(v), max = jParts(TOURS.find(z => z.id === +id))[j]?.[1];
     if (!p || max == null || (run !== 0 && run !== 1) || (v !== "" && !Number.isFinite(n))) return render();
     const b = bcState(), tid = +id;
     if ((b.tour ?? bcTour(b)?.id) !== tid) Object.assign(b, { onTrack: null, leader: null, chaser: null, label: "", votes: [null, null, null] });
@@ -4796,11 +4832,11 @@ function delSeason(id) {
     aSeason = 0; dbSave();
   });
 }
-function addStage(sid) {
-  const n = seasonTours(sid).length + 1;
+function addStage(sid, cbt) {
+  const n = (cbt ? cbtTours : seasonTours)(sid).length + 1;
   if (n > 12) return;
   let tid = sid * 100 + 1; while (TOURS.some(z => z.id === tid)) tid++; // a deleted stage frees its id
-  TOURS.push({ ...tour(sid, n, "—", "—", "—", null, "soon", 0), id: tid });
+  TOURS.push({ ...tour(sid, n, "—", "—", "—", null, "soon", 0), id: tid, ...cbt && { cbt: true, viewers: [] } });
   dbSave();
 }
 function delStage(id) {
@@ -4808,7 +4844,7 @@ function delStage(id) {
   if (!x) return;
   confirmTwice(`st${id}`, () => {
     TOURS.splice(TOURS.indexOf(x), 1);
-    seasonTours(x.season).forEach((z, i) => z.stage = i + 1);
+    (x.cbt ? cbtTours : seasonTours)(x.season).forEach((z, i) => z.stage = i + 1);
     Object.keys(S.scores).forEach(k => { if (k.startsWith(`${id}:`)) delete S.scores[k]; }); // a reused id starts clean
     if (S.brackets) delete S.brackets[id];
     aTour = 0; dbSave();
@@ -4942,7 +4978,7 @@ const ovLogo = `<span class="ov-logo">LDS</span>`;
 // fx = which animations to play on this render: {in, bump, flash:Set(names), pop:Set(vote idx | "result")}; previews pass {}
 function ovPlate(st, x, rows, fx = {}) {
   const p = rows.find(r => r.name === st.onTrack);
-  const top = `<div class="ov-plate-top">${ovLogo}<span class="ov-label">${t("onTrack")} · ${t("stage")} ${x.stage} · ${esc(x.track)}</span><span class="ov-live"><i></i>Live</span></div>`;
+  const top = `<div class="ov-plate-top">${ovLogo}<span class="ov-label">${t("onTrack")} · ${stName(x)} · ${esc(x.track)}</span><span class="ov-live"><i></i>Live</span></div>`;
   if (!p) return `<div class="ov-card ov-plate ${fx.in ? "in" : ""}">${top}<div class="ov-empty">${t("pickPilot")}</div></div>`;
   return `<div class="ov-card ov-plate ${fx.in ? "in" : ""}">${top}
     <div class="ov-plate-body"><span class="ov-ava">${esc(p.name[0])}</span>
@@ -4953,7 +4989,7 @@ function ovGrid(st, x, rows, fx = {}) {
   const list = st.rows ? rows.slice(0, st.rows) : rows;
   // crew ready: rows below the top 3 fold away ("collapse" once, then "gone") and open again ("expand") with the next completed run score
   return `<div class="ov-card ov-grid ${st.runs ? "" : "noruns"} ${fx.in ? "in" : ""}">
-    <div class="ov-gh">${ovLogo}<div><span class="ov-label">${t("qualShort")}</span><b>${esc(st.title || `${t("stage")} ${x.stage} · ${x.track}`)}</b></div><span class="ov-live"><i></i>Live</span></div>
+    <div class="ov-gh">${ovLogo}<div><span class="ov-label">${t("qualShort")}</span><b>${esc(st.title || `${stName(x)} · ${x.track}`)}</b></div><span class="ov-live"><i></i>Live</span></div>
     <ol>${list.map((p, k) => `<li style="--i:${k}" class="${k === 0 && p.best >= 0 ? "first" : ""} ${p.name === st.onTrack ? "on" : ""} ${fx.flash?.has(p.name) ? "flash" : ""} ${k >= GRID_TOP && fx.idle ? fx.idle : ""}">
       <span class="pos">${k + 1}</span><span class="num">${p.num ?? "—"}</span><span class="nm">${esc(p.name)}</span>
       ${st.runs ? `<span class="r">${fmt(p.a)}</span><span class="r">${fmt(p.b)}</span>` : ""}<span class="best">${fmt(p.best)}</span></li>`).join("")}</ol></div>`;
@@ -5020,7 +5056,7 @@ function broadcast() {
   const size = key => { const k = key.replace("On", "Size"); return `<label class="bc-size"><span class="label">${t("sizeL")}</span><input type="range" min="50" max="150" step="5" data-a="bc:${k}" value="${st[k]}" aria-label="${t("sizeL")}"><output class="mono">${st[k]}%</output></label>`; };
   const ov = (title, key, body, extra = "") => `<section class="psec panel bc-ov ${st[key] ? "" : "off"}"><div class="psec-head"><h3>${t(title)}</h3>${sw(key, t("show"))}</div>${size(key)}${extra}<div class="ov-preview">${body}</div></section>`;
   return `<a class="back" href="#admin">← ${t("adminPanel")}</a>
-  <section class="r-hero"><div class="stack" style="gap:.8rem"><span class="label idx"><i class="live-dot" aria-hidden="true"></i>${t("stage")} ${x.stage} · ${esc(x.track)}</span><h1 class="r-title">${t("bcTitle")}</h1>
+  <section class="r-hero"><div class="stack" style="gap:.8rem"><span class="label idx"><i class="live-dot" aria-hidden="true"></i>${stName(x)} · ${esc(x.track)}</span><h1 class="r-title">${t("bcTitle")}</h1>
     <p class="note">${t("bcSourceHint")} <button class="linkbtn acc" data-act="toIsland" data-id="${x.id}">${t("toIsland")} →</button></p></div>${tourPill(x)}</section>
   ${readyBox(x, st)}
   <div class="bc-top">
@@ -5033,7 +5069,7 @@ function broadcast() {
   ${ov("plateTitle", "plateOn", ovPlate(st, x, rows))}
   ${ov("gridTitle", "gridOn", ovGrid(st, x, rows, { idle: st.gridMini && st.gridMini === gridKey(x) ? "gone" : "" }), `<div class="car-form">
       <label class="fieldlabel">${t("rowsL")}<select class="field" data-a="bc:rows">${[8, 16, 32, 0].map(n => `<option value="${n}" ${st.rows === n ? "selected" : ""}>${n || t("allRows")}</option>`).join("")}</select></label>
-      <label class="fieldlabel">${t("gridTitleL")}<input class="field" data-a="bc:title" value="${esc(st.title)}" maxlength="60" placeholder="${esc(`${t("stage")} ${x.stage} · ${x.track}`)}"></label></div>
+      <label class="fieldlabel">${t("gridTitleL")}<input class="field" data-a="bc:title" value="${esc(st.title)}" maxlength="60" placeholder="${esc(`${stName(x)} · ${x.track}`)}"></label></div>
     <div class="row" style="justify-content:space-between;gap:1rem"><p class="note" style="margin:0">${t("gridIdleNote")}</p>${sw("runs", t("showRuns"))}</div>
     ${st.gridMini && st.gridMini === gridKey(x) ? `<p class="fold-note"><i aria-hidden="true"></i>${t("gridHiddenNow")}</p>` : ""}`)}
   ${ov("battleTitle", "battleOn", ovBattle(st, x, rows))}
@@ -5043,7 +5079,7 @@ function broadcast() {
 // judges' island inside a stage: qualifying scores, tandem decisions and protests; everything feeds the OBS overlays
 const protestCard = p => { const x = TOURS.find(z => z.id === p.tour);
   return `<article class="box panel protest ${p.status}"><div class="head"><div class="stack" style="gap:.3rem">
-      <span class="label">${x ? `${esc(seasonName(x.season))} · ${t("stage")} ${x.stage} · ${esc(x.track)}` : "—"}</span>
+      <span class="label">${x ? `${esc(seasonName(x.season))} · ${stName(x)} · ${esc(x.track)}` : "—"}</span>
       <h3>${esc(p.from)} → ${esc(p.against)}</h3></div>${sel(`protest:${p.id}:status`, ["new", "accepted", "rejected"], p.status, t("status"))}</div>
     <p class="desc" style="margin:0;color:var(--soft)">${esc(tr(p.text))}</p>
     <label class="fieldlabel">${t("verdict")}<textarea data-a="protest:${p.id}:verdict" maxlength="500">${esc(p.verdict)}</textarea></label></article>`; };
@@ -5070,9 +5106,9 @@ function judgeIsland(x) {
   <div class="island">
     <section class="box panel"><div class="head"><h3>${t("qualJudge")}</h3><a class="btn text sm" href="#broadcast">${t("broadcastBtn")}</a></div>
       <span class="note">${t("pickFromList")}</span>
-      ${p ? `<div class="jparts" role="group" aria-label="${t("qualJudge")}"><span></span>${JUDGE_PARTS.map(([k, max]) => `<span class="label jp-h">${t(k)}<small>0–${max}</small></span>`).join("")}<span class="label jp-h">${t("sumL")}<small>&nbsp;</small></span>
+      ${p ? `<div class="jparts" role="group" aria-label="${t("qualJudge")}"><span></span>${jParts(x).map(([k, max]) => `<span class="label jp-h">${t(k)}<small>0–${max}</small></span>`).join("")}<span class="label jp-h">${t("sumL")}<small>&nbsp;</small></span>
           ${[0, 1].map(run => { const ps = S.scores[`${x.id}:${p.name}`]?.p?.[run] || [];
-            return `<span class="label">${t(run ? "try2" : "try1")}</span>${JUDGE_PARTS.map(([k, max], j) => `<input class="field" type="number" min="0" max="${max}" step="0.1" data-a="jpart:${x.id}:${run}-${j}:${p.i}" value="${ps[j] ?? ""}" aria-label="${t(run ? "try2" : "try1")} · ${t(k)}">`).join("")}
+            return `<span class="label">${t(run ? "try2" : "try1")}</span>${jParts(x).map(([k, max], j) => `<input class="field" type="number" min="0" max="${max}" step="0.1" data-a="jpart:${x.id}:${run}-${j}:${p.i}" value="${ps[j] ?? ""}" aria-label="${t(run ? "try2" : "try1")} · ${t(k)}">`).join("")}
               <b class="mono acc">${fmt(run ? p.b : p.a)}</b>`; }).join("")}</div>
         <div class="row" style="justify-content:space-between"><span class="note">${t("best")}: <b class="acc mono">${fmt(p.best)}</b></span>
           <button class="btn line sm" data-act="nextPilot" data-id="${x.id}">${t("nextPilot")} →</button></div>` : `<p class="note">${t("pickToScore")}</p>`}
@@ -5453,7 +5489,7 @@ document.addEventListener("click", e => {
       S.bc = { ...b, leader: b.chaser, chaser: b.leader, votes: b.votes.map(v => flip[v] || v) };
       save();
     },
-    newSeason, delSeason: () => delSeason(id), addStage: () => addStage(id), delStage: () => delStage(id),
+    newSeason, delSeason: () => delSeason(id), addStage: () => addStage(id), addCbt: () => addStage(id, true), jmaxReset: () => { const x = TOURS.find(z => z.id === id); if (!x) return; delete x.jmax; dbSave(); }, delStage: () => delStage(id),
     addTest: addTestPilot, delTest: () => delTestPilot(el.dataset.name), kick: () => kickPilot(el.dataset.name),
     giveSanction: () => giveSanction(id), delSanction: () => delSanction(el.dataset.name, id),
     newSponsor: () => { SPONSORS.push({ name: "Новый спонсор", role: SPONSORS.some(s => s.role === "general") ? "partner" : "general", url: "" }); dbSave(); },
@@ -5481,7 +5517,7 @@ document.addEventListener("click", e => {
     delSponsor: () => confirmTwice(`sp${id}`, () => { SPONSORS.splice(id, 1); dbSave(); }),
     // demo switch: turning it off also drops the role granted in the Access section
     toggleAdmin: () => { if (Object.keys(ROLES).length) return; ROLES[S.user.name] = "owner"; dbSave(); }, // demo only, while nobody has a role: the first one becomes head admin
-    reg: () => { const x = TOURS.find(z => z.id === id); if (!x) return; if (regCount(x) >= stageMax(x)) return toast(t("stageFull")); if (isBanned(S.user?.name)) return toast(t("youBanned")); if (!carOk()) return toast(t("needCarHere")); S.regs = [...new Set([...S.regs, id])]; S.regAt = { ...S.regAt, [id]: Date.now() }; save(); },
+    reg: () => { const x = TOURS.find(z => z.id === id); if (!x || !canSeeCbt(x)) return; if (regCount(x) >= stageMax(x)) return toast(t("stageFull")); if (isBanned(S.user?.name)) return toast(t("youBanned")); if (!carOk()) return toast(t("needCarHere")); S.regs = [...new Set([...S.regs, id])]; S.regAt = { ...S.regAt, [id]: Date.now() }; save(); },
     unreg: () => { S.regs = S.regs.filter(x => x !== id); save(); },
     join: () => { if (S.created || isFounder(teamById(S.team))) return toast(t("founderStays")); if (teamById(S.team)) return toast(t("leaveFirst"));
       const x = teamById(id); if (x && !x.owner && !x.staff && !x.closed && membersOf(x).length < maxTeam()) { S.team = id; toast(t("joinedTeam")); save(); } },
