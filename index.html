@@ -1934,6 +1934,7 @@ button.pr-row { cursor: pointer } button.pr-row:hover { border-color: color-mix(
 /* rules: alignment of rows of pictures */
 .rimg-row[data-al="c"] { justify-content: center } .rimg-row[data-al="r"] { justify-content: flex-end } .md-sep { width: 1px; align-self: stretch; background: var(--line); margin-inline: .2rem }
 .cbt-v { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .4rem; max-height: 22rem; overflow: auto }
+.cbt-v .treg-p { grid-template-columns: auto auto minmax(0, 1fr) } /* no entry-form nick column here: the name takes the rest */
 .treg-p.off { opacity: .5 } .treg-p.off input { cursor: not-allowed }
 /* sponsors editor */
 .sp-eds { display: grid; grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); gap: 1rem }
