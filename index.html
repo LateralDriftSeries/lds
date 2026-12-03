@@ -4120,6 +4120,20 @@ const achBlock = name => achGrid(pilotAch(), achUnlocked(name));
 const achCount = name => achTally(pilotAch(), achUnlocked(name));
 const teamAchGot = tm => new Set(teamAchList(tm).map(a => a[1]));
 
+let linkedDiscordId = null, discordRolesEnabled = false;
+const discordText = (ru, en) => S.lang === "en" ? en : ru;
+function discordProfile() {
+  if (!HOSTED || !discordRolesEnabled) return "";
+  return psec("Discord", linkedDiscordId
+    ? `<p class="note">${discordText("Аккаунт привязан", "Account linked")} · ${esc(linkedDiscordId)}</p>`
+    : `<form id="discord-link-form" class="stack">
+        <p class="note">${discordText("Выполните /link на сервере LDS и введите полученный код.", "Run /link on the LDS server and enter the code.")}</p>
+        <label class="fieldlabel">${discordText("Код привязки", "Link code")}<input class="field" name="code" pattern="[0-9A-Fa-f]{16}" maxlength="16" required autocomplete="off"></label>
+        <button class="btn line sm">${discordText("Привязать Discord", "Link Discord")}</button>
+        <p class="note" role="status" data-discord-result></p>
+      </form>`);
+}
+
 function profile() {
   if (!S.user) return `<div class="box panel empty"><p class="muted">${t("loginFirst")}</p><div><button class="btn steam" data-act="login">${STEAM_ICON}${t("login")}</button></div></div>`;
   // a claimed number stays with the pilot for the whole season; only the head admin changes it
@@ -4129,6 +4143,7 @@ function profile() {
     <div class="row" style="gap:1rem"><a class="btn text sm" href="${pHref(p.name)}">${t("publicView")} ↗</a>
       ${Object.keys(ROLES).length || HOSTED ? "" : `<button class="btn text sm" data-act="toggleAdmin">${t("adminFirst")}</button>`}<button class="btn line sm" data-act="logout">${t("logout")}</button></div></div>
   ${pilotHero(p, true)}
+  ${discordProfile()}
 
   <details class="psec panel ach-box" id="ach-box" ${S.achOpen ? "open" : ""}><summary class="psec-head"><h3>${t("achievements")}</h3><span class="row" style="gap:1rem">${achCount(S.user.name)}<i class="ach-chev" aria-hidden="true"></i></span></summary>${achBlock(S.user.name)}</details>
   ${stageRegBox()}
@@ -4429,6 +4444,16 @@ function adminDiscord() {
         <div class="row dc-imgrow">${imgBtns(k, v, "dcImg", "dcImgChange")}<span class="note">${t("dcImgHint")}</span></div>
       </div><div class="dc-prev"><span class="label">${t("dcPreview")}</span>${preview(k, v, d)}</div></div>` : ""}</div>`; };
   return `${HOSTED ? "" : `<p class="note">${t("dcDemo")}</p>`}
+    ${HOSTED && discordRolesEnabled ? psec("Discord · CBT / LDS", `<form id="discord-cbt-form" class="stack">
+      <label class="fieldlabel">${discordText("Пилот с привязанным Discord", "Pilot with a linked Discord")}
+        <select class="field" name="steamId" required><option value=""></option>
+          ${USERS.map(u => `<option value="${esc(u.steamId)}">${esc(u.name)} · ${esc(u.steamId)}</option>`).join("")}
+        </select>
+      </label>
+      <div class="row"><button class="btn line sm" value="grant">${discordText("Выдать роль", "Grant role")}</button>
+      <button class="btn line sm" value="remove">${discordText("Снять роль", "Remove role")}</button></div>
+      <p class="note" role="status" data-discord-result></p>
+    </form>`) : ""}
     <div class="box panel dc-hook">
       <div class="dc-hrow"><b>${t("dcHook")}</b><span class="dc-st ${on ? "on" : ""}">${t(DC.hook ? "dcHookSet" : DC.envHook ? "dcHookEnv" : "dcHookNone")}</span>
         ${DC.hook ? `<span class="dc-mask mono">discord.com/api/webhooks/••••••</span><button class="btn line sm danger" data-act="dcHookDel">${pending === "dchook" ? t("dcHookSure") : t("dcHookDel")}</button>`
@@ -5226,7 +5251,10 @@ function pushRemote() {
     const jobs = [], put = (path, body, then) => jobs.push(api(path, { method: "PUT", body }).then(then).catch(() => { toast(t("netErr")); return "fail"; }));
     // the server keeps a team change only if the team takes this pilot (open with room, or invited): follow its answer
     const m = meBody(); if (m !== sentMe) { sentMe = m; put("/api/me", m, r => { if (r && "team" in r && (r.team ?? null) !== (S.team ?? null)) { S.team = r.team; sentMe = meBody(); toast(t("joinRefused")); render(); }
-      if (r && "num" in r && (r.num ?? null) !== (S.num ?? null)) { S.num = r.num ?? null; sentMe = meBody(); toast(t("numTaken")); render(); } }); }
+      if (r && "num" in r && (r.num ?? null) !== (S.num ?? null)) { S.num = r.num ?? null; sentMe = meBody(); toast(t("numTaken")); render(); }
+      if (discordRolesEnabled && Array.isArray(r?.regs) && JSON.stringify(r.regs) !== JSON.stringify(S.regs) && meBody() === sentMe) {
+        S.regs = r.regs; sentMe = meBody(); toast(discordText("Сайт отклонил изменение записи.", "The site rejected the registration change.")); render();
+      } }); }
     // the server checks every write against the writer's role
     if (can("edit") || can("rules")) { const d = dbBody(); if (d && d !== sentDb) { sentDb = d; put("/api/db", `{"db":${d}}`); } }
     if (can("judge") || can("bc")) { const l = liveBody(); if (l !== sentLive) { sentLive = l; put("/api/live", l); } }
@@ -5235,7 +5263,9 @@ function pushRemote() {
     pushing = false; apiV = null; // re-read once our write is in
   }, 400);
 }
-function applyMe({ user, admin, owner, role }) {
+function applyMe({ user, admin, owner, role, discordId, discordRolesEnabled: enabled }) {
+  linkedDiscordId = discordId ?? null;
+  discordRolesEnabled = !!enabled;
 
   meAdmin = !!admin; meOwner = !!owner; meRole = role ?? (owner ? "owner" : admin ? "admin" : ""); OWN_TEAM = teamIdOf(user.steamId);
   S.user = { name: user.name, steamId: user.steamId, avatar: user.avatar || "" };
@@ -5559,6 +5589,24 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("submit", e => {
   e.preventDefault();
+  if (["discord-link-form", "discord-cbt-form"].includes(e.target.id)) {
+    const form = e.target, info = form.querySelector("[data-discord-result]"), fields = new FormData(form);
+    const link = form.id === "discord-link-form";
+    const buttons = Array.from(form.querySelectorAll("button"));
+    buttons.forEach(b => b.disabled = true);
+    const body = link ? { code: fields.get("code").toUpperCase() } :
+      { steamId: fields.get("steamId"), enabled: e.submitter?.value !== "remove" };
+    api("/api/discord-roles/" + (link ? "link" : "cbt"), { method: "POST", body: JSON.stringify(body) })
+      .then(result => {
+        if (link) { linkedDiscordId = result.discordId; render(); }
+        else info.textContent = discordText("Изменение сохранено. Бот обновит роль.", "Saved. The bot will update the role.");
+      })
+      .catch(error => {
+        info.textContent = error.message === "409" && link ? discordText("Код истёк или аккаунт уже привязан.", "Code expired or account already linked.") :
+          error.message === "404" && !link ? discordText("Пилот ещё не привязал Discord.", "The pilot has not linked Discord yet.") : t("netErr");
+      }).finally(() => buttons.forEach(b => b.disabled = false));
+    return;
+  }
   if (e.target.id === "numform") {
     const v = Number(document.getElementById("own").value);
     const err = !Number.isInteger(v) || v < 1 || v > 999 ? t("numBad") : taken().has(v) ? t("numTaken") : "";
