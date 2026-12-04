@@ -2209,6 +2209,38 @@ tr.in-br + tr.out-br td { border-top: 1px dashed var(--accent) }
 @media (max-width: 640px) { .grp-limits { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 .my-prot { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem }
 .my-prot li { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2) }
+.bar nav { gap: clamp(.85rem, 2.25vw, 2rem) }
+.bar nav a { text-transform: none; letter-spacing: .04em !important; font-size: .79rem !important; white-space: nowrap }
+.directory-search { width: min(100%, 32rem); margin-block: 0 1.15rem }
+.pilot-directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem }
+.pilot-directory > ul { display: grid; align-content: start; gap: .65rem; margin: 0; padding: 0; list-style: none }
+.pilot-directory .pl-card { min-height: 4.65rem; width: 100% }
+.pilot-directory .pl-card b { overflow-wrap: anywhere }
+.profile-top, .profile-content, .profile-team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; margin-bottom: 1rem }
+.profile-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: start }
+.profile-numbers .psec { margin: 0 }
+.profile-numbers > details[open] { grid-column: 1 / -1 }
+.profile-numbers summary { cursor: pointer; list-style: none }
+.profile-numbers summary::-webkit-details-marker { display: none }
+.pp-auth { display: grid; gap: .7rem }
+.pp-auth-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem }
+.pp-auth-row .note { margin: 0 }
+.pp-auth-mark { font-weight: 800; font-size: 1rem }
+.pp-auth-mark.on { color: #71deb0 }
+.pp-auth-mark.off { color: var(--muted) }
+.profile-content .car-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start }
+.profile-content .car-stack > .cpick:first-child { grid-row: span 2 }
+.profile-content .regs { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(82%, 20rem); overflow-x: auto; padding: .25rem .25rem .8rem; scroll-snap-type: x proximity }
+.profile-content .regrow { scroll-snap-align: start }
+.profile-content .regrow:hover { transform: none }
+.profile-team-title { display: flex; align-items: center; gap: .6rem }
+.profile-team-meta { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .65rem 0 }
+.profile-team-members .members { max-height: 14rem; overflow-y: auto }
+.profile-team-controls { border-top: 1px solid var(--line); padding-top: 1rem }
+@media (max-width: 760px) {
+  .profile-top, .profile-content, .profile-team, .pilot-directory { grid-template-columns: minmax(0, 1fr) }
+  .bar nav { justify-content: flex-start }
+}
 </style>
 
 <div class="bg" aria-hidden="true"><canvas id="lava"></canvas><div class="lava-shade"></div></div>
@@ -2634,11 +2666,14 @@ const currentTour = () => seasonTours(curSeason()).find(x => x.status !== "done"
 const sanctionsOf = name => SANCTIONS[name] || [];
 const isBanned = name => sanctionsOf(name).some(s => s.type === "ban");
 // stage participants as [pilot, rosterIndex]; the index seeds example scores
-const regCount = x => HOSTED ? stageRows(x).filter(([p]) => !p.mine).length : x.count;
+const regCount = x => HOSTED ? stageRows(x).length : x.count + (S.user && myStageEntry(x) ? 1 : 0);
 // in a stage: registered, or entered by an admin (x.add); test drivers only by an admin
-const entered = (x, p) => x.add?.includes(p.name) || (!p.test && (p.mine ? S.regs.includes(x.id) : !HOSTED || p.regs?.includes(x.id)));
-const stageRows = x => roster().map((p, i) => [p, i]).filter(([p]) => !(x.out ?? []).includes(p.name) && entered(x, p)
-  && !isBanned(p.name) && !sanctionsOf(p.name).some(s => s.type === "dq" && s.tour === x.id));
+const hasStage = (regs, id) => Array.isArray(regs) && regs.some(value => Number(value) === id);
+const entered = (x, p) => x.add?.includes(p.name) || (!p.test && (p.mine ? hasStage(S.regs, x.id) : !HOSTED || hasStage(p.regs, x.id)));
+const excludedFromStage = (x, p) => x.out?.includes(p.name) || (p.steamId && x.outSids?.includes(p.steamId)) ||
+  isBanned(p.name) || sanctionsOf(p.name).some(s => s.type === "dq" && s.tour === x.id);
+const stageRows = x => roster().map((p, i) => [p, i]).filter(([p]) => !excludedFromStage(x, p) && entered(x, p));
+const myStageEntry = x => !!S.user && stageRows(x).some(([p]) => p.mine);
 S.scores ??= {};
 const DATA_VER = 3;
 if (S.dataVer !== DATA_VER) {
@@ -2754,7 +2789,7 @@ const teamById = id => id === STAFF_ID ? staffTeam() : allTeams().find(x => x.id
 const logo = tm => /^data:image\/(webp|jpeg|png);base64,/.test(tm.img || "")
   ? `<span class="tlogo has-img" style="background-image:url(${tm.img})" role="img" aria-label="${esc(tm.tag)}"></span>`
   : `<span class="tlogo">${esc(tm.tag)}</span>`;
-const me = () => S.user && { name: S.user.name, avatar: S.user.avatar, about: S.about, setup: S.car, rating: HOSTED ? 0 : S.myRating ?? ME_RATING, team: S.team, num: S.num, car: S.car.car, mine: true };
+const me = () => S.user && { name: S.user.name, steamId: S.user.steamId, avatar: S.user.avatar, about: S.about, setup: S.car, rating: HOSTED ? 0 : S.myRating ?? ME_RATING, team: S.team, num: S.num, car: S.car.car, mine: true };
 const roster = () => [...PILOTS, ...(me() ? [me()] : [])];
 // admin-entered score wins, otherwise a generated example; k = 0 for run 1, 1 for run 2
 const runOf = (tid, p, i, k) => { const o = S.scores[`${tid}:${p.name}`]; return o && k in o ? o[k] : score(tid * 100 + i + k * 50); };
@@ -2787,9 +2822,9 @@ const avaStyle = url => /^https:\/\/(avatars\.(steamstatic|akamai\.steamstatic|c
 
 const pAva = (p, cls, tag = "span") => { const st = avaStyle(p.avatar); return `<${tag} class="${cls}${st ? " has-img" : ""}" ${st}>${esc(p.name[0])}</${tag}>`; };
 function header(route) {
-  const link = (h, k) => `<a href="#${h}" ${route === h || (h === "tournaments" && route.startsWith("t-")) || (h === "teams" && /^(tm|p)-/.test(route)) ? 'aria-current="page"' : ""}>${t(k)}</a>`;
+  const link = (h, k) => `<a href="#${h}" ${route === h || (h === "tournaments" && route.startsWith("t-")) || (h === "teams" && route.startsWith("tm-")) || (h === "pilots" && /^(p|pilot)-/.test(route)) ? 'aria-current="page"' : ""}>${k === "pilots" ? discordText("Пилоты", "Drivers") : t(k)}</a>`;
   return `<a class="logo" href="#home" aria-label="Lateral Drift Series"><span class="lg-mark">LDS</span><span class="lg-word">Lateral Drift Series</span></a>
-  <nav>${link("tournaments", "tournaments")}${link("tracks", "tracks")}${link("rating", "rating")}${link("teams", "teams")}${link("rules", "rules")}${hasPanel() ? link("admin", "admin") : ""}</nav>
+  <nav>${link("tournaments", "tournaments")}${link("tracks", "tracks")}${link("rating", "rating")}${link("pilots", "pilots")}${link("teams", "teams")}${link("rules", "rules")}${hasPanel() ? link("admin", "admin") : ""}</nav>
   <div class="right">
     <div class="lang" role="group" aria-label="Language">
       <button data-lang="ru" aria-pressed="${S.lang === "ru"}">RU</button>|<button data-lang="en" aria-pressed="${S.lang === "en"}">EN</button>
@@ -2851,7 +2886,7 @@ const HOW = [
 ];
 
 function home() {
-  const nx = currentTour(), signed = nx ? regCount(nx) + (S.regs.includes(nx.id) ? 1 : 0) : 0, drivers = roster().length, nTeams = allTeams().length;
+  const nx = currentTour(), signed = nx ? regCount(nx) : 0, drivers = roster().length, nTeams = allTeams().length;
   const stages = seasonTours(curSeason()), cur = currentTour();
   const at = nx && startOf(nx), ahead = !!at && new Date(at) > Date.now(), open = nx?.status === "reg";
   const chat = SOCIALS.filter(([n]) => n === "Telegram" || n === "Discord");
@@ -3175,7 +3210,7 @@ function tournaments() {
 function tournament(id) {
   const x = TOURS.find(z => z.id === id);
   if (!x || !canSeeCbt(x)) return tournaments();
-  const isReg = S.regs.includes(id), runs = x.status !== "reg" && x.status !== "soon";
+  const isReg = myStageEntry(x), runs = x.status !== "reg" && x.status !== "soon";
   const rows = stageRows(x).map(([p, i]) => {
     const a = scoreOf(x, p, i, 0), b = scoreOf(x, p, i, 1);
     return { ...p, i, a, b, ...runKey(a, b) };
@@ -3187,10 +3222,11 @@ function tournament(id) {
     else if (!SETTINGS.regOpen && !isReg) action = `<p class="note">${t("regClosed")}</p>`;
     else if (!isReg && regCount(x) >= stageMax(x)) action = `<p class="note">${t("stageFull")}</p>`;
     else if (S.user && isBanned(S.user.name)) action = `<p class="note err">${t("youBanned")}</p>`;
+    else if (S.user && excludedFromStage(x, me())) action = `<p class="note err">${discordText("Организатор исключил вас из этапа.", "An organiser removed you from this round.")}</p>`;
     else if (!S.user) action = `<p class="note">${t("needLogin")}</p><button class="btn steam" data-act="login">${STEAM_ICON}${t("login")}</button>`;
     else if (S.num == null) action = `<p class="note">${t("needNum")}</p><a class="btn line" href="#profile">${t("profile")} →</a>`;
     else if (!isReg && !carOk()) action = `<p class="note">${t("needCar")}</p><a class="btn line" href="#profile">${t("profile")} →</a>`;
-    else action = isReg ? `<span class="pill plain ok-pill">${t("participating")}</span><button class="btn text" data-act="unreg" data-id="${id}">${t("cancel")}</button>`
+    else action = isReg ? `<span class="pill plain ok-pill">${t("participating")}</span>${hasStage(S.regs, id) ? `<button class="btn text" data-act="unreg" data-id="${id}">${t("cancel")}</button>` : ""}`
                         : `<button class="btn" data-act="reg" data-id="${id}">${t("register")}</button>`;
   }
   return `<a class="back" href="#tournaments">${t("back")}</a>
@@ -3305,13 +3341,42 @@ const tmCard = (tm, link = true, i = 0) => { const tag = link ? "a" : "div";
       : `<span class="note">${membersOf(tm).length}/${maxTeam()}</span><span class="tm-pts"><b>${teamPts(tm)}</b><span class="label">${t("pointsShort")}</span></span>`}</div>
     ${link && joinState(tm) === "open" ? `<div class="tm-join">${joinBtn(tm)}</div>` : ""}
   </${tag}>`; };
+const directoryQuery = { teams: "", pilots: "" };
+const normalizedSearch = value => String(value ?? "").trim().toLocaleLowerCase();
+function directorySearch(key, label) {
+  return `<input class="search directory-search" type="search" data-directory="${key}" value="${esc(directoryQuery[key])}"
+    placeholder="${esc(label)}" aria-label="${esc(label)}" aria-controls="directory-results" autocomplete="off">`;
+}
+const directoryEmpty = () => `<p class="note" role="status">${discordText("Ничего не найдено.", "No results found.")}</p>`;
+function teamDirectory() {
+  const query = normalizedSearch(directoryQuery.teams);
+  const list = [...(membersOf(staffTeam()).length ? [staffTeam()] : []), ...allTeams()].filter(tm => normalizedSearch(tm.name).includes(query));
+  return list.length ? `<div class="tm-grid stagger">${list.map((tm, i) => tmCard(tm, true, i)).join("")}</div>` : directoryEmpty();
+}
+function pilotDirectory() {
+  const query = normalizedSearch(directoryQuery.pilots);
+  const number = /^#?\s*(\d+)$/.exec(query)?.[1];
+  const list = roster().filter(p => !p.test && (normalizedSearch(p.name).includes(query) ||
+    (number && p.num != null && Number(p.num) === Number(number)))).sort((a, b) => a.name.localeCompare(b.name, S.lang));
+  const middle = Math.ceil(list.length / 2);
+  const card = p => { const tm = teamById(p.team);
+    return `<li><a class="pl-card" href="${p.steamId ? `#pilot-${esc(p.steamId)}` : pHref(p.name)}">${pAva(p, "pl-ava")}
+      <span class="stack" style="gap:.25rem;min-width:0"><b>${esc(p.name)}</b>${tm ? `<span class="note">${esc(tm.name)}</span>` : ""}</span>
+      <span class="pl-right"><span class="pl-num">${p.num == null ? "—" : "#" + esc(p.num)}</span><span class="note">${ptsOf(p.name)} ${t("pointsShort")}</span></span></a></li>`; };
+  return list.length ? `<div class="pilot-directory"><ul>${list.slice(0, middle).map(card).join("")}</ul><ul>${list.slice(middle).map(card).join("")}</ul></div>` : directoryEmpty();
+}
+function pilots() {
+  return `<section class="r-hero"><h1 class="r-title">${discordText("Пилоты", "Drivers")}</h1></section>
+    ${directorySearch("pilots", discordText("Поиск по нику или номеру", "Search by nickname or number"))}
+    <div id="directory-results">${pilotDirectory()}</div>`;
+}
 function teams() {
-  const list = allTeams();
   return `<section class="r-hero">
     <div class="stack" style="gap:.8rem"><h1 class="r-title">${t("teams")}</h1><p class="note">${t("teamsLead")}</p></div>
     <a class="btn line" href="#profile">${t(S.team ? "myTeam" : "createOrJoin")} ↗</a>
   </section>
-  <div class="tm-grid stagger">${[...(membersOf(staffTeam()).length ? [staffTeam()] : []), ...list].map((tm, i) => tmCard(tm, true, i)).join("")}</div>`;
+  ${directorySearch("teams", discordText("Поиск по названию команды", "Search by team name"))}
+  <div id="directory-results">${teamDirectory()}</div>`;
 }
 const statRow = rows => `<dl class="pp-stats">${rows.map(([v, k]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
 function teamPage(id) {
@@ -3973,7 +4038,7 @@ const teamSub = (h, body) => `<div class="tm-sub"><h3 class="tm-sub-h">${h}</h3>
 function teamManage() {
   const tm = teamById(S.team);
   // the representative (R) gets the team's look only: description here, logo in the team block; other members see nothing
-  if (!isFounder(tm)) return isRep(tm) ? teamSub(t("teamLook"), `<div class="tm-desc-ed">${descBlock(tm)}</div><p class="note">${t("repRights")}</p>`) : "";
+  if (!isFounder(tm)) return isRep(tm) ? `<p class="note">${t("repRights")}</p>` : "";
   const others = membersOf(tm).filter(p => p.name !== S.user.name);
   const none = !others.length;
   const roles = `<div class="tm-roles">
@@ -3984,16 +4049,22 @@ function teamManage() {
         <div class="tm-role-row"><select class="field" id="teamfounder" aria-label="${t("founderPass")}" ${none ? "disabled" : ""}><option value="">—</option>${others.map(p => `<option ${p.name === passTo ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
           <button class="btn line sm" data-act="founderPass" ${none ? "disabled" : ""}>${pending === "fpass" ? t("confirmBtn") : t("founderPassBtn")}</button></div>
         <p class="note">${t(none ? "rolesNoMembers" : "founderPassHint")}</p></div></div>`;
-  return teamSub(t("teamManage"), `<div class="tm-desc-ed">${descBlock(tm)}</div>${roles}<div class="tm-manage two">${leaderTools(tm)}${teamRegBox(tm)}</div>`);
+  return teamSub(t("teamManage"), `${roles}<div class="tm-manage two">${leaderTools(tm)}${teamRegBox(tm)}</div>`);
 }
 function myTeamBox() {
   const tm = teamById(S.team);
   const canLogo = isFounder(tm) || isRep(tm);
-  if (tm) return `${tmCard(tm, true)}
-    ${canLogo ? `<div class="logo-up"><label class="btn line sm" for="teamlogo">${tm.img ? t("changeLogo") : t("uploadLogo")}</label>
+  if (tm) return `<div class="profile-team"><div>
+      <a class="profile-team-title" href="#tm-${tm.id}">${logo(tm)}<strong>${esc(tm.name)}</strong></a>
+      <div class="profile-team-meta"><span class="note">${t("founderL")} · ${esc(founderName(tm) || "—")}</span>
+        <span class="note">${t("repL")} · ${esc(repName(tm) || "—")}</span>${tmStatus(tm)}</div>
+      ${descBlock(tm)}
+    </div><div class="profile-team-members"><h4>${t("rosterTitle")}</h4>
+      ${memberRows(tm)}<p class="note">${t("rosterNote")(membersOf(tm).length)}</p>
+    </div></div>
+    ${canLogo ? `<div class="profile-team-controls"><div class="logo-up"><label class="btn line sm" for="teamlogo">${tm.img ? t("changeLogo") : t("uploadLogo")}</label>
       <input id="teamlogo" type="file" accept="image/png,image/jpeg,image/webp" hidden>${tm.img ? `<button class="btn text sm danger" data-act="delLogo">${t("removeLogo")}</button>` : ""}
-      <span class="note">${t("logoHint")}</span><span class="note err" role="status">${teamMsg}</span></div>` : ""}
-    ${memberRows(tm)}<p class="note">${t("rosterNote")(membersOf(tm).length)}</p>
+      <span class="note">${t("logoHint")}</span><span class="note err" role="status">${teamMsg}</span></div>${teamManage()}</div>` : ""}
     ${isFounder(tm) && !HOSTED && !(tm.owner && !tm.founder) ? `<p class="note">${t("founderAssigned")}</p>`
       : `<div style="text-align:center"><button class="btn text" data-act="leave">${isFounder(tm) ? t("disband") : t("leave")}</button></div>`}`;
   const mine = S.user ? invitesFor(S.user.name) : [];
@@ -4029,23 +4100,24 @@ const hpOk = () => inRange("hp"), kgOk = () => inRange("kg");
 function stageRegBox() {
   const cur = currentTour(), list = seasonTours(curSeason()).filter(x => x.status !== "done");
   const row = x => {
-    const mine = S.regs.includes(x.id), isCur = x === cur, open = isCur && x.status === "reg";
+    const mine = myStageEntry(x), isCur = x === cur, open = isCur && x.status === "reg";
     let act;
-    if (mine) act = `<span class="pill plain ok-pill">${t("participating")}</span>${open ? `<button class="btn text sm" data-act="unreg" data-id="${x.id}">${t("cancel")}</button>` : ""}`;
+    if (mine) act = `<span class="pill plain ok-pill">${t("participating")}</span>${open && hasStage(S.regs, x.id) ? `<button class="btn text sm" data-act="unreg" data-id="${x.id}">${t("cancel")}</button>` : ""}`;
     else if (!open) act = `<span class="note">${isCur ? t(x.status) : t("regSoon")}</span>`;
     else if (!SETTINGS.regOpen) act = `<span class="note">${t("regClosed")}</span>`;
     else if (regCount(x) >= stageMax(x)) act = `<span class="note">${t("stageFull")}</span>`;
     else if (isBanned(S.user.name)) act = `<span class="note err">${t("youBanned")}</span>`;
+    else if (excludedFromStage(x, me())) act = `<span class="note err">${discordText("Организатор исключил вас из этапа.", "An organiser removed you from this round.")}</span>`;
     else if (S.num == null) act = `<span class="note">${t("needNumHere")}</span>`;
     else if (!carOk()) act = `<span class="note">${t("needCarHere")}</span>`;
     else act = `<button class="btn sm" data-act="reg" data-id="${x.id}">${t("register")}</button>`;
     return `<div class="regrow ${mine ? "mine" : ""} ${isCur ? "cur" : "later"}">
       <div><span class="label">${isCur ? t("currentStage") : t("upcoming")}</span><h4>${stName(x)} · ${esc(x.track)}</h4>
-        <span class="note mono">${esc(when(x))} · ${t("signed")}: ${regCount(x) + (mine ? 1 : 0)} / ${stageMax(x)}</span></div>
+        <span class="note mono">${esc(when(x))} · ${t("signed")}: ${regCount(x)} / ${stageMax(x)}</span></div>
       <div class="row">${act}</div></div>`;
   };
   return `<section class="box panel"><div class="head"><h3>${t("stagesReg")}</h3><a class="btn text sm" href="#tournaments">${t("tournaments")} →</a></div>
-    ${list.length ? `<div class="regs">${list.map(row).join("")}</div>` : `<p class="note">${t("noReg")}</p>`}</section>`;
+    ${list.length ? `<div class="regs" tabindex="0" role="region" aria-label="${t("stagesReg")}">${list.map(row).join("")}</div>` : `<p class="note">${t("noReg")}</p>`}</section>`;
 }
 
 // ---- driver profiles: one hero for both the own profile and the public page of any participant ----
@@ -4075,9 +4147,9 @@ const qualBlock = name => { const q = qualOf(name).slice(0, 6);
   return q.length ? `<ol class="qres">${q.map(r => `<li><a href="#t-${r.x.id}"><span class="label">${esc(seasonName(r.x.season))} · ${t("stage")} ${r.x.stage}</span><b>${esc(r.x.track)}</b>
     <span class="qres-place ${r.place <= 3 ? "top" : ""}">#${r.place}<small>/${r.of}</small></span><span class="qres-best">${fmt(r.best)}</span></a></li>`).join("")}</ol>` : `<p class="note">${t("noQual")}</p>`; };
 
-function pilotPage(name) {
-  const p = roster().find(z => z.name === name);
-  if (!p) return `<div class="box panel empty"><p class="muted">${t("noPilot")}</p><div><a class="btn line" href="#teams">${t("teams")}</a></div></div>`;
+function pilotPage(name, sid) {
+  const p = roster().find(z => sid ? z.steamId === sid : z.name === name);
+  if (!p) return `<div class="box panel empty"><p class="muted">${t("noPilot")}</p><div><a class="btn line" href="#pilots">${discordText("Пилоты", "Drivers")}</a></div></div>`;
   const tm = teamById(p.team);
   const spec = carSpec(p);
   return `<button class="back linkbtn" data-act="goBack">← ${t("backShort")}</button>
@@ -4121,15 +4193,18 @@ const achCount = name => achTally(pilotAch(), achUnlocked(name));
 const teamAchGot = tm => new Set(teamAchList(tm).map(a => a[1]));
 
 let linkedDiscordId = null, discordRolesEnabled = false, discordOAuthEnabled = false;
+let profileNumberOpen = false;
 const discordText = (ru, en) => S.lang === "en" ? en : ru;
 function discordProfile() {
-  if (!HOSTED || !discordOAuthEnabled) return "";
-  return psec("Discord", linkedDiscordId
-    ? `<p class="note">${discordText("Аккаунт привязан", "Account linked")} · ${esc(linkedDiscordId)}</p>`
-    : `<form id="discord-link-form" class="stack">
-        <button class="btn line sm">${discordText("Привязать Discord", "Link Discord")}</button>
-        <p class="note" role="status" data-discord-result></p>
-      </form>`);
+  const mark = active => `<span aria-hidden="true" class="pp-auth-mark ${active ? "on" : "off"}">${active ? "✓" : "×"}</span>`;
+  return psec(discordText("Аккаунты", "Accounts"), `<div class="pp-auth">
+    <div class="pp-auth-row">${mark(!!token)}<b>Steam</b><span class="note">${token ? discordText("Подключён", "Connected") : discordText("Не подключён", "Not connected")}</span></div>
+    <div class="pp-auth-row">${mark(!!linkedDiscordId)}<b>Discord</b><span class="note">${linkedDiscordId ? discordText("Привязан", "Linked") : discordText("Не привязан", "Not linked")}</span></div>
+    ${HOSTED && discordOAuthEnabled && !linkedDiscordId ? `<form id="discord-link-form" class="stack">
+          <div><button class="btn line sm">${discordText("Привязать Discord", "Link Discord")}</button></div>
+          <p class="note" role="status" data-discord-result></p>
+        </form>` : ""}
+    </div>`);
 }
 
 function profile() {
@@ -4141,28 +4216,33 @@ function profile() {
     <div class="row" style="gap:1rem"><a class="btn text sm" href="${pHref(p.name)}">${t("publicView")} ↗</a>
       ${Object.keys(ROLES).length || HOSTED ? "" : `<button class="btn text sm" data-act="toggleAdmin">${t("adminFirst")}</button>`}<button class="btn line sm" data-act="logout">${t("logout")}</button></div></div>
   ${pilotHero(p, true)}
-  ${discordProfile()}
-
-  <details class="psec panel ach-box" id="ach-box" ${S.achOpen ? "open" : ""}><summary class="psec-head"><h3>${t("achievements")}</h3><span class="row" style="gap:1rem">${achCount(S.user.name)}<i class="ach-chev" aria-hidden="true"></i></span></summary>${achBlock(S.user.name)}</details>
-  ${stageRegBox()}
-    ${psec(t("numReg"), `<div class="num-wrap"><div class="stack" style="gap:.8rem"><div class="numshow ${S.num != null ? "" : "none"}" id="numshow">${numInner(S.num)}${locked ? '<span class="lock" aria-hidden="true">🔒</span>' : ""}</div>
+  <div class="profile-top">
+    ${discordProfile()}
+    <div class="profile-numbers">
+      <details class="psec panel ach-box" id="profile-number" ${profileNumberOpen ? "open" : ""}>
+      <summary class="psec-head"><h3>${t("numReg")}</h3><span class="row">${S.num == null ? "" : "#" + esc(S.num)}<i class="ach-chev" aria-hidden="true"></i></span></summary>
+      <div class="num-wrap"><div class="stack" style="gap:.8rem"><div class="numshow ${S.num != null ? "" : "none"}" id="numshow">${numInner(S.num)}${locked ? '<span class="lock" aria-hidden="true">🔒</span>' : ""}</div>
       <p class="note">${locked ? t("numLocked") : t("numHint")}</p>
       ${locked ? "" : `<form class="numcustom" id="numform"><label for="own" class="note">${t("own")}</label>
         <input id="own" type="number" min="1" max="999" inputmode="numeric" placeholder="1–999"><button class="btn line sm" id="numtake">${t("take")}</button></form>
       <span class="note err" role="status" id="nummsg"></span>`}</div>
     ${locked ? "" : `<div class="numgrid" id="numgrid">${Array.from({ length: 100 }, (_, i) => i + 1).map(v =>
-      `<button data-num="${v}" ${tk.has(v) ? "disabled" : ""} aria-pressed="${S.num === v}">${v}</button>`).join("")}</div>`}</div>`)}
-  <div class="pp-pair">
-    ${psec(t("aboutMe"), `<label class="fieldlabel pp-about"><textarea id="about-ru" aria-label="${t("aboutMe")}" data-about="ru" maxlength="${ABOUT_MAX}" placeholder="${t("aboutPh")}">${esc((about.ru || "").slice(0, ABOUT_MAX))}</textarea>${counter("ru")}</label>
-      <div class="warn">⚠ ${t("aboutRules")}</div>`)}
+      `<button data-num="${v}" ${tk.has(v) ? "disabled" : ""} aria-pressed="${S.num === v}">${v}</button>`).join("")}</div>`}</div></details>
+      <details class="psec panel ach-box" id="ach-box" ${S.achOpen ? "open" : ""}><summary class="psec-head"><h3>${t("achievements")}</h3><span class="row" style="gap:1rem">${achCount(S.user.name)}<i class="ach-chev" aria-hidden="true"></i></span></summary>${achBlock(S.user.name)}</details>
+    </div>
+  </div>
+  <div class="profile-content">
     ${psec(t("car"), `<div class="car-stack">${partPicker("car", CARS, "car")}${partPicker("engine", ENGINES, "engine")}${partPicker("gearbox", GEARBOXES, "gearbox")}
       <label class="cpick-hp" for="car-hp"><span class="label">${t("hpLong")}</span><input class="field" id="car-hp" type="number" min="${SETTINGS.hpMin}" max="${SETTINGS.hpMax}" step="1" data-car="hp" value="${esc(S.car.hp)}" placeholder="${SETTINGS.hpMin}–${SETTINGS.hpMax}">
         <span class="note ${hpOk() ? "" : "err"}">${t("hpRule")} ${SETTINGS.hpMin}–${SETTINGS.hpMax}</span></label>
       <label class="cpick-hp" for="car-kg"><span class="label">${t("kgLong")}</span><input class="field" id="car-kg" type="number" min="${SETTINGS.kgMin}" max="${SETTINGS.kgMax}" step="1" data-car="kg" value="${esc(S.car.kg ?? "")}" placeholder="${SETTINGS.kgMin}–${SETTINGS.kgMax}">
         <span class="note ${kgOk() ? "" : "err"}">${t("kgRule")} ${SETTINGS.kgMin}–${SETTINGS.kgMax}</span></label></div>
     ${carOk() ? "" : `<p class="note err">${t("needCarHere")}</p>`}`)}
+    ${stageRegBox()}
   </div>
-  ${psec(t("myTeam"), myTeamBox() + teamManage())}`;
+  ${psec(t("myTeam"), myTeamBox())}
+${psec(t("aboutMe"), `<label class="fieldlabel pp-about"><textarea id="about-ru" aria-label="${t("aboutMe")}" data-about="ru" maxlength="${ABOUT_MAX}" placeholder="${t("aboutPh")}">${esc((about.ru || "").slice(0, ABOUT_MAX))}</textarea>${counter("ru")}</label>
+      <div class="warn">⚠ ${t("aboutRules")}</div>`)}`;
 }
 
 // shortcut: admin role is a client-side demo toggle; real admin rights must be checked on a server
@@ -4571,12 +4651,19 @@ function adminEdit([kind, id, f, k], v) {
   }
   if (kind === "out") {
     // checked = takes part: un-exclude, and enter by hand when the pilot didn't register; unchecked = excluded
-    const x = TOURS.find(z => z.id === +id), name = roster()[+f]?.name;
-    if (!x || !name) return;
-    const drop = l => { const at = l.indexOf(name); if (at >= 0) l.splice(at, 1); };
+    const x = TOURS.find(z => z.id === +id), pilot = roster()[+f];
+    if (!x || !pilot) return;
+    const { name, steamId } = pilot;
     x.add ??= [];
-    if (v) { drop(x.out); if (!stageRows(x).some(([p]) => p.name === name)) x.add.push(name); }
-    else { drop(x.add); (x.out ??= []).push(name); }
+    x.out = (x.out || []).filter(value => value !== name);
+    if (steamId) x.outSids = (x.outSids || []).filter(value => value !== steamId);
+    if (v) { if (!entered(x, pilot)) x.add.push(name); }
+    else {
+      x.add = x.add.filter(value => value !== name);
+      if (steamId) x.outSids.push(steamId);
+      else x.out.push(name);
+      clearOnAir(x.id, name);
+    }
     return dbSave();
   }
   if (kind === "grp") {
@@ -4843,7 +4930,7 @@ function confirmTwice(key, fn) {
 function newSeason() {
   const id = Math.max(0, ...SEASONS.map(s => s.id)) + 1;
   SEASONS.push({ id, name: `LDS ${id}.0`, status: "plan" });
-  for (let n = 1; n <= 6; n++) TOURS.push(tour(id, n, "—", "—", "—", null, "soon", 0));
+  for (let n = 1; n <= 6; n++) TOURS.push({ ...tour(id, n, "—", "—", "—", null, "soon", 0), id: freshStageId() });
   aSeason = id; aTour = 0;
   dbSave();
 }
@@ -4852,16 +4939,43 @@ function delSeason(id) {
   if (!s || s.status === "live") return;
   confirmTwice(`s${id}`, () => {
     SEASONS.splice(SEASONS.indexOf(s), 1);
-    for (let i = TOURS.length - 1; i >= 0; i--) if (TOURS[i].season === id) TOURS.splice(i, 1);
+    for (let i = TOURS.length - 1; i >= 0; i--) if (TOURS[i].season === id) {
+      clearStageState(TOURS[i].id); TOURS.splice(i, 1);
+    }
     aSeason = 0; dbSave();
   });
 }
 function addStage(sid, cbt) {
   const n = (cbt ? cbtTours : seasonTours)(sid).length + 1;
   if (n > 12) return;
-  let tid = sid * 100 + 1; while (TOURS.some(z => z.id === tid)) tid++; // a deleted stage frees its id
-  TOURS.push({ ...tour(sid, n, "—", "—", "—", null, "soon", 0), id: tid, ...cbt && { cbt: true, viewers: [] } });
+  TOURS.push({ ...tour(sid, n, "—", "—", "—", null, "soon", 0), id: freshStageId(), ...cbt && { cbt: true, viewers: [] } });
   dbSave();
+}
+function freshStageId() {
+  const [a, b] = crypto.getRandomValues(new Uint32Array(2));
+  const id = 1_000_000 + (a & 0xffff) * 2 ** 32 + b;
+  return TOURS.some(stage => stage.id === id) ? freshStageId() : id;
+}
+function clearStageState(id) {
+  for (const key of Object.keys(S.scores)) if (key.startsWith(`${id}:`)) delete S.scores[key];
+  if (S.brackets) delete S.brackets[id];
+  if (S.podiums) delete S.podiums[id];
+  delete TEAM_ENTRIES[id];
+  S.regs = S.regs.filter(value => Number(value) !== id);
+  if (S.regAt) delete S.regAt[id];
+  clearOnAir(id);
+}
+function clearOnAir(id, name) {
+  const bc = S.bc;
+  if (!bc || bc.tour !== id) return;
+  const clear = role => name === undefined || bc[role] === name;
+  if (clear("onTrack")) bc.onTrack = null;
+  if (clear("leader") || clear("chaser")) {
+    if (clear("leader")) bc.leader = null;
+    if (clear("chaser")) bc.chaser = null;
+    bc.label = ""; bc.votes = [null, null, null]; bc.decidedAt = null;
+  }
+  if (name === undefined) bc.tour = null;
 }
 function delStage(id) {
   const x = TOURS.find(z => z.id === id);
@@ -4869,8 +4983,7 @@ function delStage(id) {
   confirmTwice(`st${id}`, () => {
     TOURS.splice(TOURS.indexOf(x), 1);
     (x.cbt ? cbtTours : seasonTours)(x.season).forEach((z, i) => z.stage = i + 1);
-    Object.keys(S.scores).forEach(k => { if (k.startsWith(`${id}:`)) delete S.scores[k]; }); // a reused id starts clean
-    if (S.brackets) delete S.brackets[id];
+    clearStageState(id);
     aTour = 0; dbSave();
   });
 }
@@ -4952,6 +5065,13 @@ addEventListener("resize", () => fitPreviews());
 // the stage on air is picked automatically: the one the judges island works on while it runs, otherwise the current stage
 const bcTour = st => { const j = TOURS.find(z => z.id === st.tour); return j && !STOPPED.includes(j.status) ? j : currentTour() || seasonTours(curSeason()).at(-1); };
 const STOPPED = ["soon", "reg", "done"];
+function onAirState(st, x, rows) {
+  const names = new Set(rows.map(p => p.name));
+  const selected = name => st.tour === x.id && names.has(name) ? name : null;
+  const leader = selected(st.leader), chaser = selected(st.chaser);
+  return { ...st, onTrack: selected(st.onTrack), leader, chaser,
+    label: leader && chaser ? st.label : "", votes: leader && chaser ? st.votes : [null, null, null] };
+}
 // stage pilots with both runs and best, highest first; same numbers as the qualifying table
 // shortcut: demo drivers have no sign-up time, they count as registered first in roster order; the signed-in driver by S.regAt
 const regKey = (x, p, i) => p.mine ? S.regAt?.[x.id] ?? Infinity : HOSTED ? p.regAt?.[x.id] ?? Infinity : i;
@@ -5044,9 +5164,9 @@ const battlePhase = x => STATUSES.indexOf(x.status) >= STATUSES.indexOf("top32")
 const ovFit = () => document.documentElement.style.setProperty("--ovk", Math.min(innerWidth / 1920, innerHeight / 1080).toFixed(4));
 addEventListener("resize", () => { if (document.body.classList.contains("obs")) ovFit(); });
 function obsView(kind) {
-  const st = bcState(), x = bcTour(st);
+  const raw = bcState(), x = bcTour(raw);
   if (!x) return "";
-  const rows = bcRows(x), prev = ovPrev, res = judgeResult(st.votes);
+  const rows = bcRows(x), st = onAirState(raw, x, rows), prev = ovPrev, res = judgeResult(st.votes);
   const bestOf = name => rows.find(r => r.name === name)?.best;
   const fx = {
     plate: { in: !ovShown.plate || prev?.onTrack !== st.onTrack || prev?.tour !== x.id, bump: !!prev && prev.onTrack === st.onTrack && prev.best[st.onTrack] !== bestOf(st.onTrack) },
@@ -5071,9 +5191,9 @@ function obsView(kind) {
 // broadcast panel: output only — what goes on air and how it looks; scores and decisions come from the judges' island
 function broadcast() {
   if (!can("bc")) return `<div class="box panel empty"><p class="muted">${t("noAdminBc")}</p><div><a class="btn line" href="#profile">${t("profile")} →</a></div></div>`;
-  const st = bcState(), x = bcTour(st);
+  const raw = bcState(), x = bcTour(raw);
   if (!x) return `<p class="note">—</p>`;
-  const rows = bcRows(x), stages = seasonTours(curSeason());
+  const rows = bcRows(x), st = onAirState(raw, x, rows), stages = seasonTours(curSeason());
   const sw = (key, label) => `<label class="switch"><input type="checkbox" data-a="bc:${key}" ${st[key] ? "checked" : ""}><i aria-hidden="true"></i><span>${label}</span></label>`;
   const link = (h, l) => `<li><span class="stack" style="gap:.15rem;min-width:0"><b>${t(l)}</b><code>#${h}</code></span><a class="btn line sm" href="#${h}" target="_blank" rel="noopener">${t("open")} ↗</a></li>`;
   // each overlay: on/off, its size on the OBS page (50–150 %), settings, then a preview scaled to the card
@@ -5233,7 +5353,7 @@ let livePending = false;
   }, () => { liveDoc = null; });
 })();
 // hosted site: the API is the source of truth; this browser polls it (faster on the live pages) and pushes its own edits
-let apiV = null, sentMe = "", sentDb = "", sentLive = "", pushTimer = 0, pushing = false;
+let apiV = null, sentMe = "", sentDb = "", sentLive = "", pushTimer = 0, pushing = false, writeBusy = false, queuedWrite = false;
 async function api(path, opt = {}) {
   const r = await fetch(API + path, { signal: AbortSignal.timeout?.(path.includes("wait=") ? 40000 : 15000), ...opt, headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) } });
   if (r.status === 401 && token && path === "/api/me") { logout(); toast(t("sessionEnded")); }
@@ -5242,23 +5362,52 @@ async function api(path, opt = {}) {
 }
 const meBody = () => JSON.stringify({ team: S.team, num: S.num, car: S.car, about: S.about || {}, regs: S.regs, regAt: S.regAt || {}, declined: S.declined || [] });
 const dbBody = () => S.db ? JSON.stringify({ ...S.db, pilots: undefined, testPilots: PILOTS.filter(p => p.test), roleIds: Object.fromEntries(USERS.filter(u => ROLE_LIST.includes(ROLES[u.name])).map(u => [u.steamId, ROLES[u.name]])) }) : ""; // the server checks roles by SteamID
+const plainObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+function statePatch(before, after) {
+  const left = plainObject(before) ? before : {}, right = plainObject(after) ? after : {};
+  return Object.fromEntries([...new Set([...Object.keys(left), ...Object.keys(right)])]
+    .filter(key => JSON.stringify(left[key]) !== JSON.stringify(right[key]))
+    .map(key => [key, plainObject(right[key]) ? statePatch(left[key], right[key]) : right[key] ?? null]));
+}
 function pushRemote() {
-  if (!HOSTED || !token || !S.user) return;
+  if (!HOSTED || !token || !S.user || !sentLive) return;
+  if (writeBusy) { queuedWrite = true; return; }
   clearTimeout(pushTimer); pushing = true;
   pushTimer = setTimeout(async () => {
-    const jobs = [], put = (path, body, then) => jobs.push(api(path, { method: "PUT", body }).then(then).catch(() => { toast(t("netErr")); return "fail"; }));
-    // the server keeps a team change only if the team takes this pilot (open with room, or invited): follow its answer
-    const m = meBody(); if (m !== sentMe) { sentMe = m; put("/api/me", m, r => { if (r && "team" in r && (r.team ?? null) !== (S.team ?? null)) { S.team = r.team; sentMe = meBody(); toast(t("joinRefused")); render(); }
-      if (r && "num" in r && (r.num ?? null) !== (S.num ?? null)) { S.num = r.num ?? null; sentMe = meBody(); toast(t("numTaken")); render(); }
-      if (discordRolesEnabled && Array.isArray(r?.regs) && JSON.stringify(r.regs) !== JSON.stringify(S.regs) && meBody() === sentMe) {
-        S.regs = r.regs; sentMe = meBody(); toast(discordText("Сайт отклонил изменение записи.", "The site rejected the registration change.")); render();
-      } }); }
-    // the server checks every write against the writer's role
-    if (can("edit") || can("rules")) { const d = dbBody(); if (d && d !== sentDb) { sentDb = d; put("/api/db", `{"db":${d}}`); } }
-    if (can("judge") || can("bc")) { const l = liveBody(); if (l !== sentLive) { sentLive = l; put("/api/live", l); } }
-    const res = await Promise.all(jobs);
-    if (res.includes("fail")) sentMe = sentDb = sentLive = "";
-    pushing = false; apiV = null; // re-read once our write is in
+    writeBusy = true; queuedWrite = false;
+    const put = (path, body) => api(path, { method: "PUT", body: JSON.stringify(body) });
+    const d = dbBody(), l = liveBody(), m = meBody();
+    const { statuses: statusPatch, ...livePatch } = statePatch(JSON.parse(sentLive), JSON.parse(l));
+    try {
+      if ((can("edit") || can("rules")) && d && d !== sentDb) {
+        await put("/api/db", { db: JSON.parse(d), statusPatch, livePatch });
+        sentDb = d; sentLive = l;
+      } else if ((can("judge") || can("bc")) && Object.keys(livePatch).length) {
+        await put("/api/live", { patch: livePatch });
+        sentLive = l;
+      }
+      if (m !== sentMe) {
+        const { regs: regsBefore = [] } = JSON.parse(sentMe || "{}");
+        const { regs, regAt, ...fields } = JSON.parse(m);
+        const add = regs.filter(id => !hasStage(regsBefore, Number(id))), remove = regsBefore.filter(id => !hasStage(regs, Number(id)));
+        const payload = add.length || remove.length ? { ...fields, registrationChanges: { add, remove } } : fields;
+        const r = await put("/api/me", payload);
+        sentMe = m;
+        if (meBody() === m) {
+          if ((r.team ?? null) !== (S.team ?? null)) { S.team = r.team; toast(t("joinRefused")); }
+          if ((r.num ?? null) !== (S.num ?? null)) { S.num = r.num ?? null; toast(t("numTaken")); }
+          if (Array.isArray(r.regs)) S.regs = r.regs;
+          if (r.regAt) S.regAt = r.regAt;
+          sentMe = meBody();
+          render();
+        }
+      }
+    } catch { toast(t("netErr")); }
+    finally {
+      writeBusy = false; pushing = false; apiV = null;
+      if (queuedWrite) pushRemote();
+      else poll();
+    }
   }, 400);
 }
 function applyMe({ user, admin, owner, role, discordId, discordRolesEnabled: enabled, discordOAuthEnabled: oauth }) {
@@ -5281,7 +5430,7 @@ function applyRemote(st) {
   // own number and team as the server has them: the head admin may change a number, the server may refuse a join;
   // keeping the local copy showed a stale number and sent it back over the admin's change
   const meU = USERS.find(u => u.steamId === S.user?.steamId);
-  if (meU) { S.num = meU.num ?? null; S.team = meU.team ?? null; sentMe = meBody(); }
+  if (meU) { S.num = meU.num ?? null; S.team = meU.team ?? null; S.regs = meU.regs ?? []; S.regAt = meU.regAt ?? {}; sentMe = meBody(); }
   PILOTS.splice(0, PILOTS.length, ...USERS.filter(u => u.steamId !== S.user?.steamId).map(u => ({ name: u.name, steamId: u.steamId, avatar: u.avatar, rating: 0,
     team: u.team ?? null, num: u.num ?? null, car: u.car?.car || "", setup: u.car || null, about: u.about || null, regs: u.regs || [], regAt: u.regAt || {}, created: u.created || null, teamRegs: u.teamRegs || {}, teamReqs: u.teamReqs || [] })),
     ...clone(st.db?.testPilots || []).map(p => ({ ...p, test: true })));
@@ -5291,6 +5440,7 @@ function applyRemote(st) {
 // long poll: the server holds the request until something changes (up to 25 s), so changes show up within about a second;
 // a hidden tab just checks every 30 s and catches up the moment it is shown again
 let pollTimer = 0, pollBusy = false, heldState = null, pollFails = 0, synced = false;
+const editingField = () => document.activeElement?.matches?.("input:not([type=checkbox],[type=radio],[data-directory]), textarea, select");
 function netBar(on) {
   let el = document.getElementById("netbar");
   if (!on) return el?.remove();
@@ -5312,7 +5462,7 @@ async function poll() {
     else if ("users" in st) {
       apiV = st.v;
       // don't pull under someone's fingers: while this tab is typing, keep the news and apply it when the field loses focus
-      if (!live && document.activeElement?.matches?.("input, textarea, select")) heldState = st;
+      if (!live && editingField()) heldState = st;
       else { heldState = null; applyRemote(st); render(); }
     }
   } catch { retry = 5000; if (++pollFails >= 2 || !synced) netBar(true); }
@@ -5322,7 +5472,7 @@ async function poll() {
 if (HOSTED) {
   addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
   document.addEventListener("focusout", () => setTimeout(() => {
-    if (heldState && !document.activeElement?.matches?.("input, textarea, select")) { const st = heldState; heldState = null; applyRemote(st); render(); }
+    if (heldState && !pushing && !editingField()) { const st = heldState; heldState = null; applyRemote(st); render(); }
   }, 0));
 }
 const discordAuthStorage = "lds_discord_oauth";
@@ -5410,11 +5560,21 @@ function render(animate = false) {
   document.getElementById("foot").innerHTML = footer();
   const m = route.match(/^t-(\d+)$/), tmm = route.match(/^tm-(\d+)$/), app = document.getElementById("app");
   const pp = route.startsWith("p-") ? (() => { try { return decodeURIComponent(route.slice(2)); } catch { return ""; } })() : null;
+  const pilotId = /^pilot-(\d{17})$/.exec(route)?.[1];
   // a playing stream survives live updates: the old player is moved (not reloaded) into the new page where the browser can (moveBefore)
   // players survive re-renders: moved out and back (moveBefore) instead of reloading; scroll positions are kept on the same page
   const frames = document.body.moveBefore ? [...app.querySelectorAll("iframe.tw-frame, iframe.keep-frame")] : []; frames.forEach(fr => document.body.moveBefore(fr, null));
   const same = !animate && route === lastRoute, winY = scrollY, kept = same ? scrollState(app) : [];
-  app.innerHTML = m ? tournament(+m[1]) : tmm ? teamPage(+tmm[1]) : pp !== null ? pilotPage(pp) : ({ tournaments, tracks, rating, teams, rules, profile, admin, broadcast }[route] || home)();
+  const focusedSearch = same && document.activeElement?.dataset.directory;
+  const searchCaret = focusedSearch ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
+  const needsSync = HOSTED && token && !sentLive && (m || tmm || ["profile", "admin", "broadcast", "teams"].includes(route));
+  app.innerHTML = needsSync ? `<div class="box panel empty" role="status">${discordText("Загружаем данные LDS…", "Loading LDS data…")}</div>`
+    : m ? tournament(+m[1]) : tmm ? teamPage(+tmm[1]) : pilotId || pp !== null ? pilotPage(pp, pilotId) : ({ tournaments, tracks, rating, pilots, teams, rules, profile, admin, broadcast }[route] || home)();
+  if (searchCaret) {
+    const search = app.querySelector("[data-directory]");
+    search?.focus({ preventScroll: true });
+    search?.setSelectionRange(...searchCaret);
+  }
   frames.forEach(fr => { const fresh = [...app.querySelectorAll("iframe")].find(z => z.src === fr.src && z !== fr); if (fresh) { fresh.parentNode.moveBefore(fr, fresh); fresh.remove(); } else fr.remove(); });
   if (same) { scrollRestore(app, kept); if (Math.abs(scrollY - winY) > 2) window.scrollTo({ top: winY, behavior: "instant" }); }
   autoFollow(app);
@@ -5576,8 +5736,8 @@ document.addEventListener("click", e => {
     delSponsor: () => confirmTwice(`sp${id}`, () => { SPONSORS.splice(id, 1); dbSave(); }),
     // demo switch: turning it off also drops the role granted in the Access section
     toggleAdmin: () => { if (Object.keys(ROLES).length) return; ROLES[S.user.name] = "owner"; dbSave(); }, // demo only, while nobody has a role: the first one becomes head admin
-    reg: () => { const x = TOURS.find(z => z.id === id); if (!x || !canSeeCbt(x)) return; if (regCount(x) >= stageMax(x)) return toast(t("stageFull")); if (isBanned(S.user?.name)) return toast(t("youBanned")); if (!carOk()) return toast(t("needCarHere")); S.regs = [...new Set([...S.regs, id])]; S.regAt = { ...S.regAt, [id]: Date.now() }; save(); },
-    unreg: () => { S.regs = S.regs.filter(x => x !== id); save(); },
+    reg: () => { const x = TOURS.find(z => z.id === id); if (!x || !S.user || x.status !== "reg" || !SETTINGS.regOpen || !canSeeCbt(x) || excludedFromStage(x, me()) || myStageEntry(x)) return; if (regCount(x) >= stageMax(x)) return toast(t("stageFull")); if (!carOk()) return toast(t("needCarHere")); S.regs = [...new Set([...S.regs, id])]; S.regAt = { ...S.regAt, [id]: Date.now() }; save(); },
+    unreg: () => { S.regs = S.regs.filter(x => Number(x) !== id); save(); },
     join: () => { if (S.created || isFounder(teamById(S.team))) return toast(t("founderStays")); if (teamById(S.team)) return toast(t("leaveFirst"));
       const x = teamById(id); if (x && !x.owner && !x.staff && !x.closed && membersOf(x).length < maxTeam()) { S.team = id; toast(t("joinedTeam")); save(); } },
     teamOpen: () => { const ref = myTeamRef(); if (!ref) return; ref.closed = el.dataset.v === "closed"; saveTeam(); },
@@ -5713,6 +5873,12 @@ document.addEventListener("submit", e => {
   }
 });
 document.addEventListener("input", e => {
+  const directory = e.target.dataset.directory;
+  if (directory === "teams" || directory === "pilots") {
+    directoryQuery[directory] = e.target.value;
+    document.getElementById("directory-results").innerHTML = directory === "teams" ? teamDirectory() : pilotDirectory();
+    return;
+  }
   if (e.target.id === "log-q") { logQ = e.target.value; const q = logQ.trim().toLowerCase();
     document.querySelectorAll(".log-tbl tbody tr").forEach(tr => { tr.hidden = !!q && !tr.textContent.toLowerCase().includes(q); }); return; }
   if (e.target.id === "invq") { const q = e.target.value.trim().toLowerCase(); let n = 0;
@@ -5737,7 +5903,8 @@ document.addEventListener("input", e => {
     document.getElementById("desccount").textContent = `${ref.desc.length} / 300`;
   }
 });
-document.addEventListener("toggle", e => { if (e.target.id === "ach-box") { S.achOpen = e.target.open; persist(); }
+document.addEventListener("toggle", e => { if (e.target.id === "profile-number") profileNumberOpen = e.target.open;
+  if (e.target.id === "ach-box") { S.achOpen = e.target.open; persist(); }
   if (e.target.dataset?.tocg != null) e.target.open ? tocOpenG.add(+e.target.dataset.tocg) : tocOpenG.delete(+e.target.dataset.tocg);
   if (e.target.dataset?.rdoc != null) e.target.open ? rClosed.delete(+e.target.dataset.rdoc) : rClosed.add(+e.target.dataset.rdoc);
   if (e.target.dataset?.topen) tOpen[e.target.dataset.topen] = e.target.open; }, true);
