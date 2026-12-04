@@ -4120,15 +4120,13 @@ const achBlock = name => achGrid(pilotAch(), achUnlocked(name));
 const achCount = name => achTally(pilotAch(), achUnlocked(name));
 const teamAchGot = tm => new Set(teamAchList(tm).map(a => a[1]));
 
-let linkedDiscordId = null, discordRolesEnabled = false;
+let linkedDiscordId = null, discordRolesEnabled = false, discordOAuthEnabled = false;
 const discordText = (ru, en) => S.lang === "en" ? en : ru;
 function discordProfile() {
-  if (!HOSTED || !discordRolesEnabled) return "";
+  if (!HOSTED || !discordOAuthEnabled) return "";
   return psec("Discord", linkedDiscordId
     ? `<p class="note">${discordText("Аккаунт привязан", "Account linked")} · ${esc(linkedDiscordId)}</p>`
     : `<form id="discord-link-form" class="stack">
-        <p class="note">${discordText("Выполните /link на сервере LDS и введите полученный код.", "Run /link on the LDS server and enter the code.")}</p>
-        <label class="fieldlabel">${discordText("Код привязки", "Link code")}<input class="field" name="code" pattern="[0-9A-Fa-f]{16}" maxlength="16" required autocomplete="off"></label>
         <button class="btn line sm">${discordText("Привязать Discord", "Link Discord")}</button>
         <p class="note" role="status" data-discord-result></p>
       </form>`);
@@ -5263,9 +5261,10 @@ function pushRemote() {
     pushing = false; apiV = null; // re-read once our write is in
   }, 400);
 }
-function applyMe({ user, admin, owner, role, discordId, discordRolesEnabled: enabled }) {
+function applyMe({ user, admin, owner, role, discordId, discordRolesEnabled: enabled, discordOAuthEnabled: oauth }) {
   linkedDiscordId = discordId ?? null;
   discordRolesEnabled = !!enabled;
+  discordOAuthEnabled = !!oauth;
 
   meAdmin = !!admin; meOwner = !!owner; meRole = role ?? (owner ? "owner" : admin ? "admin" : ""); OWN_TEAM = teamIdOf(user.steamId);
   S.user = { name: user.name, steamId: user.steamId, avatar: user.avatar || "" };
@@ -5326,12 +5325,41 @@ if (HOSTED) {
     if (heldState && !document.activeElement?.matches?.("input, textarea, select")) { const st = heldState; heldState = null; applyRemote(st); render(); }
   }, 0));
 }
+const discordAuthStorage = "lds_discord_oauth";
+const discordBase64Url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function startDiscordOAuth() {
+  const verifier = discordBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+  const challenge = discordBase64Url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  const { url, state } = await api("/api/discord-roles/oauth/start", { method: "POST", body: JSON.stringify({ challenge }) });
+  sessionStorage.setItem(discordAuthStorage, JSON.stringify({ state, verifier }));
+  location.assign(url);
+}
+async function finishDiscordOAuth(query) {
+  if (!query.has("state") || !(query.has("code") || query.has("error"))) return;
+  const saved = JSON.parse(sessionStorage.getItem(discordAuthStorage) || "null");
+  if (!saved || saved.state !== query.get("state")) return;
+  sessionStorage.removeItem(discordAuthStorage);
+  history.replaceState(null, "", location.pathname + "#profile");
+  if (!token || query.has("error")) return;
+  try {
+    const body = { state: saved.state, verifier: saved.verifier, code: query.get("code"), issuer: query.get("iss") };
+    await api("/api/discord-roles/oauth/finish", { method: "POST", body: JSON.stringify(body) });
+    toast(discordText("Discord привязан.", "Discord account linked."));
+  } catch (error) {
+    toast(error.message === "409" ? discordText("Один из аккаунтов уже привязан.", "One of these accounts is already linked.") :
+      discordText("Не удалось привязать Discord. Повторите попытку.", "Couldn't link Discord. Please try again."));
+  }
+}
 if (HOSTED) {
   const m = location.hash.match(/^#token=([\w.-]+)$/);
   if (m) { token = m[1]; try { localStorage.setItem("lds_token", token); } catch {} history.replaceState(null, "", location.pathname + "#profile"); }
   if (location.hash === "#auth=failed") { history.replaceState(null, "", location.pathname + "#home"); setTimeout(() => toast(t("authFailed")), 300); }
   if (!token) S.user = null;
-  (async () => { if (token) { try { applyMe(await api("/api/me")); render(); } catch {} } poll(); })();
+  (async () => {
+    try { await finishDiscordOAuth(new URLSearchParams(location.search)); } catch {}
+    if (token) { try { applyMe(await api("/api/me")); render(); } catch {} }
+    poll();
+  })();
   setTimeout(() => { if (!synced) netBar(true); }, 5000); // the league data hasn't arrived: say so rather than show an empty league
 }
 // any open tab follows changes from other tabs; skipped while someone is typing in this one
@@ -5589,21 +5617,26 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("submit", e => {
   e.preventDefault();
-  if (["discord-link-form", "discord-cbt-form"].includes(e.target.id)) {
+  if (e.target.id === "discord-link-form") {
+    const form = e.target, button = form.querySelector("button");
+    button.disabled = true;
+    startDiscordOAuth().catch(() => {
+      button.disabled = false;
+      form.querySelector("[data-discord-result]").textContent = t("netErr");
+    });
+    return;
+  }
+  if (e.target.id === "discord-cbt-form") {
     const form = e.target, info = form.querySelector("[data-discord-result]"), fields = new FormData(form);
-    const link = form.id === "discord-link-form";
     const buttons = Array.from(form.querySelectorAll("button"));
     buttons.forEach(b => b.disabled = true);
-    const body = link ? { code: fields.get("code").toUpperCase() } :
-      { steamId: fields.get("steamId"), enabled: e.submitter?.value !== "remove" };
-    api("/api/discord-roles/" + (link ? "link" : "cbt"), { method: "POST", body: JSON.stringify(body) })
-      .then(result => {
-        if (link) { linkedDiscordId = result.discordId; render(); }
-        else info.textContent = discordText("Изменение сохранено. Бот обновит роль.", "Saved. The bot will update the role.");
+    const body = { steamId: fields.get("steamId"), enabled: e.submitter?.value !== "remove" };
+    api("/api/discord-roles/cbt", { method: "POST", body: JSON.stringify(body) })
+      .then(() => {
+        info.textContent = discordText("Изменение сохранено. Бот обновит роль.", "Saved. The bot will update the role.");
       })
       .catch(error => {
-        info.textContent = error.message === "409" && link ? discordText("Код истёк или аккаунт уже привязан.", "Code expired or account already linked.") :
-          error.message === "404" && !link ? discordText("Пилот ещё не привязал Discord.", "The pilot has not linked Discord yet.") : t("netErr");
+        info.textContent = error.message === "404" ? discordText("Пилот ещё не привязал Discord.", "The pilot has not linked Discord yet.") : t("netErr");
       }).finally(() => buttons.forEach(b => b.disabled = false));
     return;
   }
