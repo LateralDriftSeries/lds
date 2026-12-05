@@ -2219,7 +2219,11 @@ tr.in-br + tr.out-br td { border-top: 1px dashed var(--accent) }
 .profile-top, .profile-content, .profile-team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; margin-bottom: 1rem }
 .profile-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: start }
 .profile-numbers .psec { margin: 0 }
-.profile-numbers > details[open] { grid-column: 1 / -1 }
+.profile-numbers > details { min-width: 0 }
+.profile-numbers .num-wrap { grid-template-columns: minmax(0, 1fr) }
+.profile-numbers .num-wrap .numgrid { grid-template-columns: none; grid-template-rows: repeat(4, 2rem); grid-auto-flow: column; grid-auto-columns: 2rem; overflow-x: auto }
+.profile-numbers .ach-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(13rem, 95%); overflow-x: auto }
+.profile-numbers .psec-head { flex-wrap: wrap }
 .profile-numbers summary { cursor: pointer; list-style: none }
 .profile-numbers summary::-webkit-details-marker { display: none }
 .pp-auth { display: grid; gap: .7rem }
@@ -2228,14 +2232,19 @@ tr.in-br + tr.out-br td { border-top: 1px dashed var(--accent) }
 .pp-auth-mark { font-weight: 800; font-size: 1rem }
 .pp-auth-mark.on { color: #71deb0 }
 .pp-auth-mark.off { color: var(--muted) }
-.profile-content .car-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start }
-.profile-content .car-stack > .cpick:first-child { grid-row: span 2 }
+.profile-content, .public-pilot-panels { align-items: stretch }
+.profile-content > section { margin: 0; align-content: start; min-width: 0 }
+.profile-content .car-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; align-items: stretch }
+.profile-content .car-stack > .cpick:first-child { grid-row: span 2; display: grid; align-content: stretch }
+.profile-content .car-stack > .cpick:first-child .cpick-head { height: 100% }
+.profile-content .cpick-hp { min-width: 0; grid-template-columns: minmax(0, 1fr) }
+.profile-content .cpick-hp .note { grid-column: 1; margin: 0; padding-top: .45rem; border-top: 1px solid var(--line) }
 .profile-content .regs { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(82%, 20rem); overflow-x: auto; padding: .25rem .25rem .8rem; scroll-snap-type: x proximity }
 .profile-content .regrow { scroll-snap-align: start }
 .profile-content .regrow:hover { transform: none }
 .profile-team-title { display: flex; align-items: center; gap: .6rem }
 .profile-team-meta { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .65rem 0 }
-.profile-team-members .members { max-height: 14rem; overflow-y: auto }
+.profile-team-members .members { max-height: 14rem; overflow-y: auto; scrollbar-gutter: stable; background: #101013; border-radius: .75rem; padding: .5rem .75rem }
 .profile-team-controls { border-top: 1px solid var(--line); padding-top: 1rem }
 @media (max-width: 760px) {
   .profile-top, .profile-content, .profile-team, .pilot-directory { grid-template-columns: minmax(0, 1fr) }
@@ -4060,7 +4069,7 @@ function myTeamBox() {
         <span class="note">${t("repL")} · ${esc(repName(tm) || "—")}</span>${tmStatus(tm)}</div>
       ${descBlock(tm)}
     </div><div class="profile-team-members"><h4>${t("rosterTitle")}</h4>
-      ${memberRows(tm)}<p class="note">${t("rosterNote")(membersOf(tm).length)}</p>
+      ${memberRows(tm)}
     </div></div>
     ${canLogo ? `<div class="profile-team-controls"><div class="logo-up"><label class="btn line sm" for="teamlogo">${tm.img ? t("changeLogo") : t("uploadLogo")}</label>
       <input id="teamlogo" type="file" accept="image/png,image/jpeg,image/webp" hidden>${tm.img ? `<button class="btn text sm danger" data-act="delLogo">${t("removeLogo")}</button>` : ""}
@@ -4156,14 +4165,9 @@ function pilotPage(name, sid) {
   ${pilotHero(p, false)}
   ${p.mine ? `<div class="note-bar"><span>${t("thisIsYou")}</span><a class="btn line sm" href="#profile">${t("editProfile")}</a></div>` : ""}
   <details class="psec panel ach-box"><summary class="psec-head"><h3>${t("achievements")}</h3><span class="row" style="gap:1rem">${achCount(p.name)}<i class="ach-chev" aria-hidden="true"></i></span></summary>${achBlock(p.name)}</details>
-  <div class="pp-grid">
-    <div class="stack" style="gap:1.2rem">
-      ${psec(t("qualResults"), qualBlock(p.name))}
-    </div>
-    <div class="stack pp-side" style="gap:1.2rem">
+  <div class="profile-content public-pilot-panels">
       ${psec(t("teamWord"), tm ? tmCard(tm, true) : `<p class="note">${t("noTeamPub")}</p>`)}
       ${psec(t("car"), `<dl class="spec">${spec.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${esc(v || "—")}</dd></div>`).join("")}</dl>`)}
-    </div>
   </div>`;
 }
 
