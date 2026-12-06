@@ -2222,7 +2222,7 @@ tr.in-br + tr.out-br td { border-top: 1px dashed var(--accent) }
 .profile-numbers > details { min-width: 0 }
 .profile-numbers .num-wrap { grid-template-columns: minmax(0, 1fr) }
 .profile-numbers .num-wrap .numgrid { grid-template-columns: none; grid-template-rows: repeat(4, 2rem); grid-auto-flow: column; grid-auto-columns: 2rem; overflow-x: auto }
-.profile-numbers .ach-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(13rem, 95%); overflow-x: auto }
+.profile-numbers .ach-grid { grid-template-columns: minmax(0, 1fr); max-height: 16rem; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable }
 .profile-numbers .psec-head { flex-wrap: wrap }
 .profile-numbers summary { cursor: pointer; list-style: none }
 .profile-numbers summary::-webkit-details-marker { display: none }
@@ -3226,9 +3226,8 @@ function tournament(id) {
   }).sort(qualCmp(x));
   const cell = v => v == null ? "—" : v.toFixed(1), inBr = new Set(qualOrder(x).slice(0, 32)); // the top 32 with both runs make the bracket
   let action = x.status === "soon" ? `<p class="note">${t("regSoon")}</p>` : "";
-  if (x.status === "reg") {
-    if (x !== currentTour()) action = `<p class="note">${t("regLater")}</p>`;
-    else if (!SETTINGS.regOpen && !isReg) action = `<p class="note">${t("regClosed")}</p>`;
+  {
+    if (!SETTINGS.regOpen && !isReg) action = `<p class="note">${t("regClosed")}</p>`;
     else if (!isReg && regCount(x) >= stageMax(x)) action = `<p class="note">${t("stageFull")}</p>`;
     else if (S.user && isBanned(S.user.name)) action = `<p class="note err">${t("youBanned")}</p>`;
     else if (S.user && excludedFromStage(x, me())) action = `<p class="note err">${discordText("Организатор исключил вас из этапа.", "An organiser removed you from this round.")}</p>`;
@@ -4107,12 +4106,11 @@ const inRange = k => { const v = S.car[k], n = Number(v); return v !== "" && v !
 const hpOk = () => inRange("hp"), kgOk = () => inRange("kg");
 
 function stageRegBox() {
-  const cur = currentTour(), list = seasonTours(curSeason()).filter(x => x.status !== "done");
+  const cur = currentTour(), list = seasonTours(curSeason());
   const row = x => {
-    const mine = myStageEntry(x), isCur = x === cur, open = isCur && x.status === "reg";
+    const mine = myStageEntry(x), isCur = x === cur, open = true;
     let act;
     if (mine) act = `<span class="pill plain ok-pill">${t("participating")}</span>${open && hasStage(S.regs, x.id) ? `<button class="btn text sm" data-act="unreg" data-id="${x.id}">${t("cancel")}</button>` : ""}`;
-    else if (!open) act = `<span class="note">${isCur ? t(x.status) : t("regSoon")}</span>`;
     else if (!SETTINGS.regOpen) act = `<span class="note">${t("regClosed")}</span>`;
     else if (regCount(x) >= stageMax(x)) act = `<span class="note">${t("stageFull")}</span>`;
     else if (isBanned(S.user.name)) act = `<span class="note err">${t("youBanned")}</span>`;
@@ -4661,9 +4659,15 @@ function adminEdit([kind, id, f, k], v) {
     x.add ??= [];
     x.out = (x.out || []).filter(value => value !== name);
     if (steamId) x.outSids = (x.outSids || []).filter(value => value !== steamId);
-    if (v) { if (!entered(x, pilot)) x.add.push(name); }
+    if (v) {
+      if (!entered(x, pilot)) {
+        x.add.push(name);
+        if (steamId) (x.manualRegAt ??= {})[steamId] = Date.now();
+      }
+    }
     else {
       x.add = x.add.filter(value => value !== name);
+      if (steamId && x.manualRegAt) delete x.manualRegAt[steamId];
       if (steamId) x.outSids.push(steamId);
       else x.out.push(name);
       clearOnAir(x.id, name);
@@ -5740,7 +5744,7 @@ document.addEventListener("click", e => {
     delSponsor: () => confirmTwice(`sp${id}`, () => { SPONSORS.splice(id, 1); dbSave(); }),
     // demo switch: turning it off also drops the role granted in the Access section
     toggleAdmin: () => { if (Object.keys(ROLES).length) return; ROLES[S.user.name] = "owner"; dbSave(); }, // demo only, while nobody has a role: the first one becomes head admin
-    reg: () => { const x = TOURS.find(z => z.id === id); if (!x || !S.user || x.status !== "reg" || !SETTINGS.regOpen || !canSeeCbt(x) || excludedFromStage(x, me()) || myStageEntry(x)) return; if (regCount(x) >= stageMax(x)) return toast(t("stageFull")); if (!carOk()) return toast(t("needCarHere")); S.regs = [...new Set([...S.regs, id])]; S.regAt = { ...S.regAt, [id]: Date.now() }; save(); },
+    reg: () => { const x = TOURS.find(z => z.id === id); if (!x || !S.user || !SETTINGS.regOpen || !canSeeCbt(x) || excludedFromStage(x, me()) || myStageEntry(x)) return; if (regCount(x) >= stageMax(x)) return toast(t("stageFull")); if (!carOk()) return toast(t("needCarHere")); S.regs = [...new Set([...S.regs, id])]; S.regAt = { ...S.regAt, [id]: Date.now() }; save(); },
     unreg: () => { S.regs = S.regs.filter(x => Number(x) !== id); save(); },
     join: () => { if (S.created || isFounder(teamById(S.team))) return toast(t("founderStays")); if (teamById(S.team)) return toast(t("leaveFirst"));
       const x = teamById(id); if (x && !x.owner && !x.staff && !x.closed && membersOf(x).length < maxTeam()) { S.team = id; toast(t("joinedTeam")); save(); } },
