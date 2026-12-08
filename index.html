@@ -2219,11 +2219,11 @@ tr.in-br + tr.out-br td { border-top: 1px dashed var(--accent) }
 .profile-top, .profile-content, .profile-team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; margin-bottom: 1rem }
 .profile-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: start }
 .profile-numbers .psec { margin: 0 }
-.profile-numbers > details { min-width: 0 }
+#profile-number { min-width: 0 }
 .profile-numbers .num-wrap { grid-template-columns: minmax(0, 1fr) }
 .profile-numbers .num-wrap .numgrid { grid-template-columns: none; grid-template-rows: repeat(4, 2rem); grid-auto-flow: column; grid-auto-columns: 2rem; overflow-x: auto }
 .profile-top #ach-box { margin: 0; min-width: 0 }
-.profile-top .ach-grid { grid-template-columns: minmax(0, 1fr); max-height: 16rem; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable }
+.profile-top .ach-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 16rem; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable }
 .profile-top .psec-head { flex-wrap: wrap }
 .profile-top summary { cursor: pointer; list-style: none }
 .profile-top summary::-webkit-details-marker { display: none }
@@ -2250,6 +2250,13 @@ tr.in-br + tr.out-br td { border-top: 1px dashed var(--accent) }
 @media (max-width: 760px) {
   .profile-top, .profile-content, .profile-team, .pilot-directory { grid-template-columns: minmax(0, 1fr) }
   .bar nav { justify-content: flex-start }
+}
+@media (min-width: 761px) {
+  .profile-top:has(> #ach-box[open]) > :is(#ach-box, .profile-numbers),
+  .profile-top:has(> #ach-box[open]) #profile-number { align-self: stretch }
+}
+@media (max-width: 520px) {
+  .profile-top .ach-grid { grid-template-columns: minmax(0, 1fr) }
 }
 </style>
 
@@ -4196,7 +4203,6 @@ const achCount = name => achTally(pilotAch(), achUnlocked(name));
 const teamAchGot = tm => new Set(teamAchList(tm).map(a => a[1]));
 
 let linkedDiscordId = null, discordRolesEnabled = false, discordOAuthEnabled = false;
-let profileNumberOpen = false;
 const discordText = (ru, en) => S.lang === "en" ? en : ru;
 function discordProfile() {
   const mark = active => `<span aria-hidden="true" class="pp-auth-mark ${active ? "on" : "off"}">${active ? "✓" : "×"}</span>`;
@@ -4222,15 +4228,15 @@ function profile() {
   <div class="profile-top">
     <details class="psec panel ach-box" id="ach-box" ${S.achOpen ? "open" : ""}><summary class="psec-head"><h3>${t("achievements")}</h3><span class="row" style="gap:1rem">${achCount(S.user.name)}<i class="ach-chev" aria-hidden="true"></i></span></summary>${achBlock(S.user.name)}</details>
     <div class="profile-numbers">
-      <details class="psec panel ach-box" id="profile-number" ${profileNumberOpen ? "open" : ""}>
-      <summary class="psec-head"><h3>${t("numReg")}</h3><span class="row">${S.num == null ? "" : "#" + esc(S.num)}<i class="ach-chev" aria-hidden="true"></i></span></summary>
+      <section class="psec panel" id="profile-number">
+      <div class="psec-head"><h3>${t("numReg")}</h3><span class="row">${S.num == null ? "" : "#" + esc(S.num)}</span></div>
       <div class="num-wrap"><div class="stack" style="gap:.8rem"><div class="numshow ${S.num != null ? "" : "none"}" id="numshow">${numInner(S.num)}${locked ? '<span class="lock" aria-hidden="true">🔒</span>' : ""}</div>
       <p class="note">${locked ? t("numLocked") : t("numHint")}</p>
       ${locked ? "" : `<form class="numcustom" id="numform"><label for="own" class="note">${t("own")}</label>
         <input id="own" type="number" min="1" max="999" inputmode="numeric" placeholder="1–999"><button class="btn line sm" id="numtake">${t("take")}</button></form>
       <span class="note err" role="status" id="nummsg"></span>`}</div>
     ${locked ? "" : `<div class="numgrid" id="numgrid">${Array.from({ length: 100 }, (_, i) => i + 1).map(v =>
-      `<button data-num="${v}" ${tk.has(v) ? "disabled" : ""} aria-pressed="${S.num === v}">${v}</button>`).join("")}</div>`}</div></details>
+      `<button data-num="${v}" ${tk.has(v) ? "disabled" : ""} aria-pressed="${S.num === v}">${v}</button>`).join("")}</div>`}</div></section>
       ${discordProfile()}
     </div>
   </div>
@@ -5912,7 +5918,7 @@ document.addEventListener("input", e => {
     document.getElementById("desccount").textContent = `${ref.desc.length} / 300`;
   }
 });
-document.addEventListener("toggle", e => { if (e.target.id === "profile-number") profileNumberOpen = e.target.open;
+document.addEventListener("toggle", e => {
   if (e.target.id === "ach-box") { S.achOpen = e.target.open; persist(); }
   if (e.target.dataset?.tocg != null) e.target.open ? tocOpenG.add(+e.target.dataset.tocg) : tocOpenG.delete(+e.target.dataset.tocg);
   if (e.target.dataset?.rdoc != null) e.target.open ? rClosed.delete(+e.target.dataset.rdoc) : rClosed.add(+e.target.dataset.rdoc);
