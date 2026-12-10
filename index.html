@@ -890,7 +890,8 @@ footer.site { border-top: 1px solid var(--line); background: var(--bg) }
 .lb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem }
 .lb-card { display: grid; gap: 1.4rem; padding: 1.6rem; transition: transform .3s var(--ease), border-color .3s; animation: rise .5s var(--ease) both }
 .lb-card:nth-child(2) { animation-delay: .06s } .lb-card:nth-child(3) { animation-delay: .12s }
-.lb-card:hover { transform: translateY(-3px); border-color: var(--line-2) }
+.lb-card { color: var(--text); text-decoration: none }
+.lb-card:is(:hover, :focus-visible) { transform: translateY(-3px); border-color: var(--accent) }
 .lb-card.place-1 { border-color: var(--accent); background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%), var(--panel) }
 .lb-top { display: flex; align-items: center; gap: .8rem }
 .lb-place { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 3px; background: var(--panel-2); font: 600 .9rem var(--f-mono); color: var(--text) }
@@ -2879,14 +2880,14 @@ const ptsOf = name => ratingTours().reduce((s, x) => s + stagePts(x, name), 0), 
 const CROWN = '<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M4 15l-1-9 5 4 4-6 4 6 5-4-1 9z"/></svg>';
 function leaderboard() {
   const top = lbTab === "teams"
-    ? allTeams().map(tm => ({ ava: tm.tag, logo: tm.img, name: tm.name, sub: `${membersOf(tm).length}/${maxTeam()} ${t("members")}`, pts: teamPts(tm) }))
-    : roster().filter(p => !p.test).map(p => { const tm = teamById(p.team); return { ava: p.name[0], img: p.avatar, name: p.name, sub: [tm ? tm.name : t("freeAgent"), p.car].join(" · "), pts: ptsOf(p.name) }; });
+    ? allTeams().map(tm => ({ href: `#tm-${tm.id}`, ava: tm.tag, logo: tm.img, name: tm.name, sub: `${membersOf(tm).length}/${maxTeam()} ${t("members")}`, pts: teamPts(tm) }))
+    : roster().filter(p => !p.test).map(p => { const tm = teamById(p.team); return { href: pHref(p.name), ava: p.name[0], img: p.avatar, name: p.name, sub: [tm ? tm.name : t("freeAgent"), p.car].join(" · "), pts: ptsOf(p.name) }; });
   const podium = top.sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name)).slice(0, 3);
-  return `<div class="lb-grid">${podium.map((r, i) => `<article class="lb-card panel place-${i + 1}" data-place="${i + 1}">
+  return `<div class="lb-grid">${podium.map((r, i) => `<a class="lb-card panel place-${i + 1}" data-place="${i + 1}" href="${esc(r.href)}">
       <div class="lb-top"><span class="lb-place">${i + 1}</span><span class="label acc">${t(["lbFirst", "lbSecond", "lbThird"][i])}</span>${i === 0 ? CROWN : ""}</div>
       <div class="lb-who">${r.img ? pAva({ name: r.ava, avatar: r.img }, "lb-ava") : /^data:image\/(webp|jpeg|png);base64,/.test(r.logo || "")
         ? `<span class="lb-ava has-img" style="background-image:url(${r.logo})" role="img" aria-label="${esc(r.ava)}">${esc(r.ava)}</span>` : `<span class="lb-ava">${esc(r.ava)}</span>`}<div class="stack" style="gap:.3rem;min-width:0"><b>${esc(r.name)}</b><span class="lb-sub">${esc(r.sub)}</span></div></div>
-      <div class="lb-pts"><span class="label">${t("totalPts")}</span><b>${r.pts}</b></div></article>`).join("")}</div>`;
+      <div class="lb-pts"><span class="label">${t("totalPts")}</span><b>${r.pts}</b></div></a>`).join("")}</div>`;
 }
 // start time of a stage: parsed from the admin-editable "DD.MM.YYYY HH:MM" (Moscow time), falling back to the built-in date
 const startOf = x => { const m = /(\d{2})\.(\d{2})\.(\d{4})\s+(\d{1,2}):(\d{2})/.exec(x?.start || ""); return m ? `${m[3]}-${m[2]}-${m[1]}T${m[4].padStart(2, "0")}:${m[5]}:00+03:00` : x?.at; };
